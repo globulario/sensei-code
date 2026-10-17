@@ -1317,6 +1317,9 @@ func unexaminedCoverageGap(action Action, spots blindSpotReading) (Routing, bool
 	if r, open := ungrantedTestGovernanceGap(action); open {
 		return r, true
 	}
+	if r, open := pythonTestGovernanceGap(action); open {
+		return r, true
+	}
 	if r, open := documentGovernanceGap(action); open {
 		return r, true
 	}
@@ -1402,6 +1405,20 @@ func ungrantedTestGovernanceGap(action Action) (Routing, bool) {
 		Gap:       GapIdentity{Kind: gapTestGovernanceUnestablished, Scope: tests}}, true
 }
 
+// pythonTestGovernanceGap is the test-governance gap of planned pytest files. Its own
+// kind, because its remedy differs: no Python test-edit grant exists at all, so no
+// production neighbour in the plan could establish one, and saying so for a Go test's
+// reasons would be a remedy that cannot work.
+func pythonTestGovernanceGap(action Action) (Routing, bool) {
+	tests := action.pythonTestArtifacts()
+	if len(tests) == 0 {
+		return Routing{}, false
+	}
+	return Routing{Route: RouteCloseGap, Basis: BasisLacksKnowledge,
+		Condition: "test-governance evidence is absent for planned Python test file(s): no Python test-edit grant exists, so a pytest file cannot be edited under existing-test authority: " + strings.Join(tests, ", "),
+		Gap:       GapIdentity{Kind: gapPythonTestGovernanceUnestablished, Scope: tests}}, true
+}
+
 // regionArtifactGap is the artifact-specific question a region coverage gap
 // leaves behind when the plan has NO architectural member, so the gap's
 // disposition is zero-member and closes. Before that disposition existed the
@@ -1437,7 +1454,7 @@ func regionArtifactGap(action Action) (Routing, bool) {
 		}
 	}
 	if len(tests) == 0 {
-		return Routing{}, false
+		return pythonTestGovernanceGap(action)
 	}
 	return ungrantedTestGovernanceGap(Action{Files: tests, Unexamined: tests})
 }
@@ -1481,6 +1498,10 @@ const (
 // owner so the three cannot drift.
 const gapTestGovernanceUnestablished = "test-governance-unestablished"
 
+// gapPythonTestGovernanceUnestablished is the pytest counterpart: a planned Python test
+// file, for which no test-edit grant exists.
+const gapPythonTestGovernanceUnestablished = "python-test-governance-unestablished"
+
 // remedyForGap names the concrete action that would close a typed gap.
 //
 // Dispatch rather than one remedy, because the remedies are not interchangeable: no graph
@@ -1503,6 +1524,13 @@ func remedyForGap(gap GapIdentity, root, domain string) string {
 			"  artifact(s): " + strings.Join(gap.Scope, ", ") + "\n" +
 			"  close it by removing them from the plan, or by defining the evidence class that " +
 			"governs them -- not by asking a Go derivation to read them."
+	}
+	if gap.Kind == gapPythonTestGovernanceUnestablished {
+		return "no graph operation can establish this: no test-edit grant exists for Python " +
+			"test files, so a pytest file cannot be edited or created under existing-test authority.\n" +
+			"  missing for: " + strings.Join(gap.Scope, ", ") + "\n" +
+			"  close it by removing the Python test file(s) from the plan, or by planning the " +
+			"test change as its own governed change outside this run."
 	}
 	if gap.Kind == gapTestGovernanceUnestablished {
 		return "no graph operation can establish this: a test artifact is governed by an " +
@@ -1551,7 +1579,7 @@ const (
 // this repair cannot widen the set of gaps that stop a run.
 func closureOwnerFor(kind string) gapClosureOwner {
 	switch strings.TrimSpace(kind) {
-	case gapCoverageUnexamined, gapTestGovernanceUnestablished,
+	case gapCoverageUnexamined, gapTestGovernanceUnestablished, gapPythonTestGovernanceUnestablished,
 		gapDocumentGovernanceUnestablished, gapUnsupportedArtifact:
 		// Neither is closable by reasoning: one needs a derivation to run, the other a
 		// production neighbour in the plan. A round spent thinking closes neither.
@@ -1626,7 +1654,7 @@ func (e *Engine) disposeUnclosedGap(taskID, domain string, routing Routing, acti
 	// human escalation — asking a person to supply evidence no person can supply.
 	missing := action.unexaminedArchitecturalFiles()
 	switch routing.Gap.Kind {
-	case gapTestGovernanceUnestablished, gapDocumentGovernanceUnestablished, gapUnsupportedArtifact:
+	case gapTestGovernanceUnestablished, gapPythonTestGovernanceUnestablished, gapDocumentGovernanceUnestablished, gapUnsupportedArtifact:
 		missing = routing.Gap.Scope
 	case gapCoverageUnexamined, gapCoverageAbsent, gapCoverageBlindSpot:
 		// The gap's own typed disposition: its Scope IS the unresolved set the
@@ -1929,6 +1957,11 @@ func disposeCoverageGap(kind string, members []string, action Action, req Requir
 		switch {
 		case kind == gapCoverageUnexamined && present[f] && examined[f]:
 			d.Settled[f] = settledByExamination
+		case classifyArtifact(f) == classProductionPython:
+			// Examination is the ONLY mechanism for production Python: every
+			// derivation family reads Go ASTs and no prospective role governs a
+			// Python create, so neither may settle one.
+			d.Unresolved = append(d.Unresolved, f)
 		case absent[f] && action.settledByProspective(f, absent):
 			d.Settled[f] = settledByProspectiveGrant
 		case present[f]:
@@ -2002,9 +2035,11 @@ func remedyForCoverage(gap GapIdentity, action Action, root, domain string) stri
 		return out
 	}
 	present, absent := set(action.Present), set(action.Absent)
-	var creates, examinable, unknown []string
+	var creates, pythonCreates, examinable, unknown []string
 	for _, f := range gap.Scope {
 		switch c := path.Clean(strings.TrimSpace(f)); {
+		case absent[c] && classifyArtifact(c) == classProductionPython:
+			pythonCreates = append(pythonCreates, f)
 		case absent[c]:
 			creates = append(creates, f)
 		case present[c]:
@@ -2016,6 +2051,9 @@ func remedyForCoverage(gap GapIdentity, action Action, root, domain string) stri
 	var parts []string
 	if len(creates) != 0 {
 		parts = append(parts, prospectiveSurfaceRemedy(creates))
+	}
+	if len(pythonCreates) != 0 {
+		parts = append(parts, pythonCreateRemedy(pythonCreates))
 	}
 	if len(examinable) != 0 {
 		parts = append(parts, knowledgeLimitRemedy(root, domain, examinable))
@@ -2033,6 +2071,16 @@ func presenceRemedy(files []string) string {
 		"; neither a prospective-surface grant nor a graph refresh can be prescribed until the pinned world's tree has " +
 		"been read and confirms whether each exists. The gap stays open: re-run routing once the pinned base is readable, " +
 		"then close each file by the route its confirmed presence admits, or remove it from the plan."
+}
+
+// pythonCreateRemedy is the closure route of a planned production Python file absent at
+// the pinned world. Unlike Go there is no prospective-surface route to offer: no
+// prospective role governs Python file creation.
+func pythonCreateRemedy(creates []string) string {
+	return "planned Python create(s) absent at the pinned world: " + strings.Join(creates, ", ") +
+		"; no prospective role governs Python file creation, so no prospective grant can settle it and a file that " +
+		"does not exist has no coverage to examine. The file must land in a prior commit and the graph be refreshed " +
+		"so it is examined before planning, or it must be removed from the plan."
 }
 
 // prospectiveSurfaceRemedy is the closure route of a planned create absent at

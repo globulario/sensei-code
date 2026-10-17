@@ -676,7 +676,7 @@ func (s *execService) admitted(op planAttempt, p string) *toolRefusal {
 	if !planned {
 		return refuseTool(refuseGrant, "%s is not a file the operative plan attempt %s names", p, short12(op.ID))
 	}
-	if !strings.HasSuffix(p, "_test.go") {
+	if !isTestArtifact(classifyArtifact(p)) {
 		return nil
 	}
 	_, edits := s.e.recordedGrants(s.b.TaskID, op.ID)

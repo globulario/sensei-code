@@ -5209,8 +5209,8 @@ func productionScopeRefusalOf(err error) (*productionScopeRefutation, bool) {
 }
 
 // existingProductionMutations classifies, from the candidate's exact path set
-// alone -- no plan is consulted, or passed -- every changed production Go file
-// (a .go file whose base name does not end in _test.go) by whether it exists
+// alone -- no plan is consulted, or passed -- every changed production file
+// (production Go or production Python, by classifyArtifact) by whether it exists
 // at the pinned world and in the candidate. One present at the world is an
 // existing-production mutation, sorted; absent from the candidate it was
 // deleted, and a deletion Git pairs with an addition is labelled a rename. One
@@ -5223,7 +5223,7 @@ func existingProductionMutations(state candidateTestState) (mutated []string, de
 	created, deleted := map[string]bool{}, map[string]bool{}
 	seen := map[string]bool{}
 	for _, f := range state.Paths {
-		if seen[f] || !strings.HasSuffix(f, ".go") || strings.HasSuffix(path.Base(f), "_test.go") {
+		if seen[f] || !isProductionArtifact(classifyArtifact(f)) {
 			continue
 		}
 		seen[f] = true
@@ -9520,7 +9520,7 @@ func unexaminedFiles(stage ActionStage, requested int, ask func(file string) (se
 		// PRODUCTION GOVERNANCE, authored. The same per-file relation that makes this
 		// answer say a file is governed is what a test-edit grant needs from its
 		// neighbour; it was being discarded here too.
-		if classifyArtifact(f) == classProductionGo {
+		if isProductionArtifact(classifyArtifact(f)) {
 			ids := make([]string, 0, len(one.DirectInvariants))
 			for _, inv := range one.DirectInvariants {
 				if id := strings.TrimSpace(inv.ID); id != "" {
@@ -9735,7 +9735,7 @@ func examinedOf(action Action, unexamined []string) []string {
 	}
 	out := []string{}
 	for _, f := range action.probeSet() {
-		if classifyArtifact(f) == classProductionGo && !un[f] {
+		if isProductionArtifact(classifyArtifact(f)) && !un[f] {
 			out = append(out, f)
 		}
 	}

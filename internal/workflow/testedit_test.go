@@ -3868,3 +3868,33 @@ func TestDF48W6OnlyAnOmissionByAValidOperativeAttemptReturnsToTheArchitect(t *te
 		})
 	}
 }
+
+// PYTHON AT CANDIDATE TIME, through the same classifier routing uses. An existing
+// production module the operative plan omits is refused by production scope exactly as
+// an existing production Go file is, and an existing pytest file is an existing-test
+// mutation that holds no grant -- none can exist for Python -- so it is refused too.
+func TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused(t *testing.T) {
+	const mod, other, pytest = "src/facebuilder/mesh.py", "src/facebuilder/io.py", "tests/unit/test_mesh.py"
+	err := df39Scope(df23Edit(mod)+df23Edit(other), df39Attempt(t, mod))
+	df39Refused(t, "python", err, "edits", other, "edits "+mod)
+	if err := df39Scope(df23Edit(mod)+df23Edit(other), df39Attempt(t, mod, other)); err != nil {
+		t.Errorf("planned production Python edits were refused: %v", err)
+	}
+	// Neither conftest.py nor a pytest file is production scope.
+	if err := df39Scope(df23Edit(mod)+df23Edit(pytest)+df23Edit("tests/conftest.py"), df39Attempt(t, mod)); err != nil {
+		t.Errorf("the production-scope rule judged a non-production Python file: %v", err)
+	}
+
+	for _, f := range []string{pytest, "src/facebuilder/mesh_test.py"} {
+		mutated, _, _, err := existingTestMutations(teDiffState(df23Edit(mod)+df23Edit(f), df23Candidate))
+		if err != nil || len(mutated) != 1 || mutated[0] != f {
+			t.Fatalf("existing test mutations = %v (%v), want exactly %s", mutated, err, f)
+		}
+		a, rec := df23Record(t, "python", teEditGrants(t))
+		err = inspectDiff(df23Edit(f), a, rec, df23Candidate)
+		if err == nil || !strings.HasPrefix(err.Error(), "test edit refuted:") || !strings.Contains(err.Error(), f) ||
+			!strings.Contains(err.Error(), "holds no test-edit grant") {
+			t.Errorf("an ungranted pytest edit of %s was not refused: %v", f, err)
+		}
+	}
+}

@@ -386,7 +386,8 @@ func inspectTestEdits(state candidateTestState, operative planAttempt, rec testE
 }
 
 // existingTestMutations classifies, from the candidate's exact path set alone
-// -- no grant is consulted, or passed -- every changed *_test.go by whether it exists at the pinned world and in the candidate. One present
+// -- no grant is consulted, or passed -- every changed test file (*_test.go or a
+// pytest file, by classifyArtifact) by whether it exists at the pinned world and in the candidate. One present
 // at the world is an existing-test mutation, sorted: in the candidate it was
 // edited, absent from it it was deleted (a rename's source is a deletion: the
 // path set is measured with rename detection off). One absent at the world is
@@ -398,7 +399,7 @@ func existingTestMutations(state candidateTestState) (mutated []string, created,
 	created, deleted = map[string]bool{}, map[string]bool{}
 	seen := map[string]bool{}
 	for _, f := range state.Paths {
-		if seen[f] || !strings.HasSuffix(path.Base(f), "_test.go") {
+		if seen[f] || !isTestArtifact(classifyArtifact(f)) {
 			continue
 		}
 		seen[f] = true
