@@ -1415,8 +1415,16 @@ func pythonTestGovernanceGap(action Action) (Routing, bool) {
 		return Routing{}, false
 	}
 	return Routing{Route: RouteCloseGap, Basis: BasisLacksKnowledge,
-		Condition: "test-governance evidence is absent for planned Python test file(s): no Python test-edit grant exists, so a pytest file cannot be edited under existing-test authority: " + strings.Join(tests, ", "),
+		Condition: "test-governance evidence is absent for planned Python test file(s): no python-regression-test-edit grant holds for " + strings.Join(tests, ", ") + pythonGrantReasonText(action.PythonGrantReasons),
 		Gap:       GapIdentity{Kind: gapPythonTestGovernanceUnestablished, Scope: tests}}, true
+}
+
+// pythonGrantReasonText renders the grant predicate's reasons, one per line.
+func pythonGrantReasonText(reasons []string) string {
+	if len(reasons) == 0 {
+		return ""
+	}
+	return "\n  why: " + strings.Join(reasons, "\n  why: ")
 }
 
 // regionArtifactGap is the artifact-specific question a region coverage gap
@@ -1447,7 +1455,7 @@ func regionArtifactGap(action Action) (Routing, bool) {
 		absent[path.Clean(strings.TrimSpace(f))] = true
 	}
 	var tests []string
-	for _, f := range action.Files {
+	for _, f := range action.artifactFiles() {
 		c := path.Clean(strings.TrimSpace(f))
 		if classifyArtifact(c) == classTestGo && !granted[c] && !(absent[c] && action.settledByProspective(c, absent)) {
 			tests = append(tests, c)
@@ -1526,11 +1534,16 @@ func remedyForGap(gap GapIdentity, root, domain string) string {
 			"governs them -- not by asking a Go derivation to read them."
 	}
 	if gap.Kind == gapPythonTestGovernanceUnestablished {
-		return "no graph operation can establish this: no test-edit grant exists for Python " +
-			"test files, so a pytest file cannot be edited or created under existing-test authority.\n" +
+		return "no graph operation can establish this: an existing pytest file is edited only " +
+			"under a python-regression-test-edit grant, which requires a planned production .py " +
+			"governed by an authored invariant at this world, a module identity for it under the " +
+			"world's declared source roots, an exact static import of that module by the test, " +
+			"and an approved Python parser (python_parser in .sensei-code/config.json). A new " +
+			"pytest file is never granted an edit.\n" +
 			"  missing for: " + strings.Join(gap.Scope, ", ") + "\n" +
-			"  close it by removing the Python test file(s) from the plan, or by planning the " +
-			"test change as its own governed change outside this run."
+			"  close it by planning the governed production module the test imports, by removing " +
+			"the Python test file(s) from the plan, or by planning the test change as its own " +
+			"governed change outside this run."
 	}
 	if gap.Kind == gapTestGovernanceUnestablished {
 		return "no graph operation can establish this: a test artifact is governed by an " +

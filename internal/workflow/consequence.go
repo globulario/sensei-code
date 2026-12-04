@@ -93,6 +93,24 @@ type Action struct {
 	// and never enter DerivedCoverage: an edited test earns permission to be
 	// edited, not architectural coverage, and the two are kept apart by type.
 	OperationalAuthority []string
+	// PythonGrantReasons say why each ungranted planned pytest file got no
+	// python-regression-test-edit grant, as the grant predicate named them.
+	// Rendered into the Python test-governance gap; they decide nothing.
+	PythonGrantReasons []string
+	// IgnoredOutputs are planned paths the pinned world's own ignore rules
+	// positively ignore and that are not tracked there (RULING-385 B1): a
+	// generated output the candidate capture can never contain. They leave
+	// every artifact-governance question -- they are not production, test,
+	// document or unsupported artifacts of this change -- and grant nothing:
+	// no write, no create, no admission. Outward-action checks still read
+	// Files whole. Set by the engine from gitx.IgnoredAt.
+	IgnoredOutputs []string
+	// pythonPending marks a copy of the action used only to decide whether to
+	// probe: before the per-file probe, the authored instrument -- the only
+	// one that can grant a pytest edit -- has not been consulted, so an
+	// ungranted pytest file is not yet a decided gap. The route that is acted
+	// on is always computed from the real action.
+	pythonPending bool
 	// DerivedCoverage are planned files a machine-derived fact covers in THIS
 	// world, established by re-running a derivation rather than by a record
 	// existing, each carrying what that derivation is able to ANSWER.
@@ -309,7 +327,7 @@ func (a Action) ungrantedTestArtifacts() []string {
 		unexamined[path.Clean(strings.TrimSpace(f))] = true
 	}
 	var out []string
-	for _, f := range a.Files {
+	for _, f := range a.artifactFiles() {
 		c := path.Clean(strings.TrimSpace(f))
 		if classifyArtifact(c) == classTestGo && !granted[c] && unexamined[c] {
 			out = append(out, c)
@@ -318,13 +336,44 @@ func (a Action) ungrantedTestArtifacts() []string {
 	return out
 }
 
-// pythonTestArtifacts are the planned pytest files. No Python test-edit grant exists and
-// tests are never probed, so every one is ungoverned: its own test-governance gap, never
-// the unsupported-artifact gap and never the production-coverage question.
-func (a Action) pythonTestArtifacts() []string {
-	var out []string
+// artifactFiles are the planned files the artifact-governance questions are
+// asked about: every planned path except the ignored outputs, canonical.
+func (a Action) artifactFiles() []string {
+	ignored := map[string]bool{}
+	for _, f := range a.IgnoredOutputs {
+		ignored[path.Clean(strings.TrimSpace(f))] = true
+	}
+	out := make([]string, 0, len(a.Files))
 	for _, f := range a.Files {
-		if c := path.Clean(strings.TrimSpace(f)); classifyArtifact(c) == classTestPython {
+		if !ignored[path.Clean(strings.TrimSpace(f))] {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// pendingAuthoredPython is the action as the probe decision reads it.
+func (a Action) pendingAuthoredPython() Action {
+	a.pythonPending = true
+	return a
+}
+
+// pythonTestArtifacts are the planned pytest files that hold no Python
+// test-edit grant. Tests are never probed, so a pytest file is governed by its
+// grant (python-regression-test-edit) or not at all: its own test-governance
+// gap, never the unsupported-artifact gap and never the production-coverage
+// question. A create is never granted here; PR-B3's roles are its owner.
+func (a Action) pythonTestArtifacts() []string {
+	if a.pythonPending {
+		return nil
+	}
+	granted := map[string]bool{}
+	for _, f := range a.OperationalAuthority {
+		granted[path.Clean(strings.TrimSpace(f))] = true
+	}
+	var out []string
+	for _, f := range a.artifactFiles() {
+		if c := path.Clean(strings.TrimSpace(f)); classifyArtifact(c) == classTestPython && !granted[c] {
 			out = append(out, c)
 		}
 	}
@@ -355,7 +404,7 @@ func (a Action) architecturalFiles() []string {
 		skip[path.Clean(strings.TrimSpace(f))] = true
 	}
 	var out []string
-	for _, f := range a.Files {
+	for _, f := range a.artifactFiles() {
 		c := path.Clean(strings.TrimSpace(f))
 		if skip[c] {
 			continue
@@ -1496,7 +1545,7 @@ func (a Action) ungovernedDocumentArtifacts() []string {
 // unsupportedArtifacts are planned files no evidence class can prove anything about.
 func (a Action) unsupportedArtifacts() []string {
 	var out []string
-	for _, f := range a.Files {
+	for _, f := range a.artifactFiles() {
 		if c := path.Clean(strings.TrimSpace(f)); classifyArtifact(c) == classUnsupported {
 			out = append(out, c)
 		}
@@ -1517,7 +1566,7 @@ func (a Action) unsupportedArtifacts() []string {
 // can produce.
 func (a Action) probeSet() []string {
 	var out []string
-	for _, f := range a.Files {
+	for _, f := range a.artifactFiles() {
 		c := path.Clean(strings.TrimSpace(f))
 		switch classifyArtifact(c) {
 		case classProductionGo, classProductionPython, classDocument:

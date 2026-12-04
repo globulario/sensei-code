@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/globulario/sensei-code/internal/behavioral"
+	"github.com/globulario/sensei-code/internal/pyparse"
 )
 
 type Permissions struct {
@@ -135,6 +136,13 @@ type Config struct {
 	// launched exactly as before, and saved exactly as before: omitzero,
 	// because omitempty never omits a struct.
 	ExecBinding ExecBinding `json:"exec_binding,omitzero"`
+	// PythonParser is the owner's approval of the ONE CPython interpreter
+	// sensei-code may run to parse Python source and read pyproject.toml
+	// (RULING-386 §13-15). Zero value approves nothing, so every Python
+	// grant that needs a parse refuses: a measured interpreter is never its
+	// own approval: `sensei-code python-parser measure <python>` reports an
+	// identity for the owner to inspect and, if they choose, copy here.
+	PythonParser pyparse.Approval `json:"python_parser,omitzero"`
 
 	// Source records where this configuration came from. It is not persisted:
 	// it is a fact about THIS load, not about the file.

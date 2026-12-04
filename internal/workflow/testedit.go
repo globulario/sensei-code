@@ -26,6 +26,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/globulario/sensei-code/internal/pyparse"
 	"github.com/globulario/sensei-code/internal/report"
 	"github.com/globulario/sensei-code/internal/session"
 )
@@ -60,6 +61,23 @@ type testEditGrant struct {
 	// the invariant id(s). Never empty in a grant: an identity that cannot be named is
 	// not evidence.
 	CoveringIdentity []string `json:"covering_identity"`
+	// Python is set on, and only on, a python-regression-test-edit grant: the
+	// provenance RULING-385 §12 requires, so the grant can say after a
+	// restart which module it bound, under which root and layout, by which
+	// import form, read by which approved parser. Facts.Imports then holds
+	// the import keys of F at World, and Package and Constraints are empty.
+	Python *pythonTestEditFacts `json:"python,omitempty"`
+}
+
+const rolePythonRegressionTestEdit = "python-regression-test-edit"
+
+// pythonTestEditFacts is the provenance of a Python existing-test grant.
+type pythonTestEditFacts struct {
+	Role       string           `json:"role"`
+	Module     pyModule         `json:"module"`
+	ImportForm string           `json:"import_form"`
+	Layout     pythonLayout     `json:"layout"`
+	Parser     pyparse.Identity `json:"parser"`
 }
 
 // The two legitimate instruments of production governance. Named, not booleaned: the
@@ -220,6 +238,137 @@ func testEditGrants(ctx context.Context, world string, planned []string, covered
 	return grants, reasons
 }
 
+// pythonParser is the interpreter the owner approved in the configuration.
+// An empty approval is still returned, and refuses on every use.
+func (e *Engine) pythonParser() pythonParser {
+	return pyparse.Runtime{Approval: e.Config.PythonParser}
+}
+
+// pythonWorld is the Python predicates' view of one pinned world, read
+// through trusted git in the canonical repository.
+func (e *Engine) pythonWorld(world string) pythonWorld {
+	return pythonWorld{World: world, Read: gitShowAt(e.Repo.Root), Kind: gitEntryKindAt(e.Repo.Root), Parser: e.pythonParser()}
+}
+
+// pythonTestEditGrants applies the Python form of EXISTING_TEST_EDIT_ADMISSIBLE
+// (RULING-385 B2, RULING-386 R1-R3) to the plan.
+//
+// F must be a planned pytest file positively present at the pinned world, a
+// file there, that parses under the approved interpreter with the scanner and
+// the parser agreeing on its imports. S must be a planned production .py
+// governed at that world by AUTHORED evidence -- derived anchors are Go-AST
+// facts and never govern Python -- with one module identity under the world's
+// declared source roots. F must import that module by an exact static form.
+// A Go neighbour, however governed, grants nothing here: only a Python S is
+// ever considered.
+//
+// Code reached only through a runtime sys.path edit has no module identity
+// here, so its tests get no grant (RULING-386 §7). Everything that cannot be
+// established leaves F ungranted and is named in the returned reasons.
+func pythonTestEditGrants(ctx context.Context, pw pythonWorld, planned []string, authored authoredEvidence) ([]testEditGrant, []string) {
+	var tests []string
+	var governed []governedNeighbour
+	seen := map[string]bool{}
+	for _, raw := range planned {
+		f := path.Clean(strings.TrimSpace(raw))
+		if seen[f] {
+			continue
+		}
+		seen[f] = true
+		switch classifyArtifact(f) {
+		case classTestPython:
+			tests = append(tests, f)
+		case classProductionPython:
+			if ids, ok := authored.governs(pw.World, f); ok {
+				governed = append(governed, governedNeighbour{file: f, evidence: evidenceAuthored, identity: ids})
+			}
+		}
+	}
+	if len(tests) == 0 {
+		return nil, nil
+	}
+	sort.Strings(tests)
+	sort.Slice(governed, func(i, j int) bool { return governed[i].file < governed[j].file })
+	var reasons []string
+	refuseAll := func(why string) []string {
+		for _, f := range tests {
+			reasons = append(reasons, f+": "+why)
+		}
+		return reasons
+	}
+	if len(governed) == 0 {
+		return nil, refuseAll("no planned production Python file is governed at the pinned world by an authored invariant" + staleAuthoredNote(authored, pw.World))
+	}
+	layout, err := pw.layout(ctx)
+	if err != nil {
+		return nil, refuseAll("the pinned world's Python layout is not established: " + err.Error())
+	}
+	modules := map[string]pyModule{}
+	for _, n := range governed {
+		m, err := pw.moduleOf(ctx, layout, n.file)
+		if err != nil {
+			reasons = append(reasons, n.file+": "+err.Error())
+			continue
+		}
+		modules[n.file] = m
+	}
+	var grants []testEditGrant
+	for _, f := range tests {
+		k, err := pw.Kind(ctx, pw.World, f)
+		switch {
+		case err != nil:
+			reasons = append(reasons, f+": unreadable at the pinned world; presence not established")
+			continue
+		case k == "":
+			reasons = append(reasons, f+": absent at the pinned world (a CREATE is the python-regression-test role's case, not an edit)")
+			continue
+		case k != "blob":
+			reasons = append(reasons, f+": is a "+k+" at the pinned world, not a file")
+			continue
+		}
+		src, err := pw.Read(ctx, pw.World, f)
+		if err != nil {
+			reasons = append(reasons, f+": unreadable at the pinned world; presence not established")
+			continue
+		}
+		imps, set, id, refusal, err := pythonImportFacts(ctx, pw.Parser, src)
+		if err != nil {
+			reasons = append(reasons, f+": the approved Python parser gave no answer: "+err.Error())
+			continue
+		}
+		if refusal != "" {
+			reasons = append(reasons, f+": at the pinned world "+refusal)
+			continue
+		}
+		granted := false
+		for _, n := range governed {
+			m, ok := modules[n.file]
+			if !ok {
+				continue
+			}
+			form, ok, err := pw.bindsModule(ctx, layout, f, imps, m)
+			if err != nil {
+				reasons = append(reasons, f+": "+err.Error())
+				continue
+			}
+			if !ok {
+				continue
+			}
+			sum := sha256.Sum256(src)
+			grants = append(grants, testEditGrant{Path: f, Covering: n.file, World: pw.World,
+				BaseHash: hex.EncodeToString(sum[:]), Facts: testEditFacts{Imports: set},
+				CoveringEvidence: n.evidence, CoveringIdentity: n.identity,
+				Python: &pythonTestEditFacts{Role: rolePythonRegressionTestEdit, Module: m, ImportForm: form, Layout: layout, Parser: id}})
+			granted = true
+			break
+		}
+		if !granted {
+			reasons = append(reasons, f+": imports no governed planned production module by a static form resolved at the pinned world")
+		}
+	}
+	return grants, reasons
+}
+
 // testFacts reads a test file's package, imports, and build constraints.
 func testFacts(src []byte) (testEditFacts, error) {
 	pf, err := parseGoFacts(src)
@@ -266,6 +415,20 @@ type candidateTestState struct {
 	AtWorld     func(path string) ([]byte, error)
 	InCandidate func(path string) ([]byte, error)
 	Diff        string
+	// Python is the approved interpreter a pytest edit is validated with. Nil
+	// refuses every pytest edit: an edit that cannot be parsed is not
+	// admitted.
+	Python pythonParser
+	// Context bounds the parser's run; nil is context.Background().
+	Context context.Context
+}
+
+// Ctx is the inspection's context.
+func (s candidateTestState) Ctx() context.Context {
+	if s.Context == nil {
+		return context.Background()
+	}
+	return s.Context
 }
 
 // candidateTestStateAt is the state runCandidate hands inspection: the frozen
@@ -361,6 +524,12 @@ func inspectTestEdits(state candidateTestState, operative planAttempt, rec testE
 		if err != nil {
 			return fmt.Errorf("test edit refuted: %s could not be read from the candidate: %v", f, err)
 		}
+		if classifyArtifact(f) == classTestPython || g.Python != nil {
+			if err := inspectPythonTestEdit(state, f, g, after); err != nil {
+				return err
+			}
+			continue
+		}
 		facts, err := testFacts(after)
 		if err != nil {
 			return fmt.Errorf("test edit refuted: %s could not be read as Go after the edit: %v", f, err)
@@ -380,6 +549,32 @@ func inspectTestEdits(state candidateTestState, operative planAttempt, rec testE
 			if !g.Facts.Imports[imp] {
 				return refuteTestEditNovelImport(f, imp)
 			}
+		}
+	}
+	return nil
+}
+
+// inspectPythonTestEdit checks one granted pytest edit: the grant must be a
+// Python grant, the edited file must parse under the approved interpreter with
+// the scanner and the parser agreeing on its imports, and every import must be
+// one it had at the pinned world.
+func inspectPythonTestEdit(state candidateTestState, f string, g testEditGrant, after []byte) error {
+	if g.Python == nil || classifyArtifact(f) != classTestPython {
+		return fmt.Errorf("test edit refuted: %s holds a grant of another language's role; a pytest file is edited only under %s", f, rolePythonRegressionTestEdit)
+	}
+	if state.Python == nil {
+		return fmt.Errorf("test edit refuted: %s cannot be inspected: no approved Python parser is available to this inspection", f)
+	}
+	_, set, _, refusal, err := pythonImportFacts(state.Ctx(), state.Python, after)
+	if err != nil {
+		return fmt.Errorf("test edit refuted: %s could not be inspected: the approved Python parser gave no answer: %v", f, err)
+	}
+	if refusal != "" {
+		return fmt.Errorf("test edit refuted: after the edit %s", strings.Replace(refusal, "it ", f+" ", 1))
+	}
+	for _, imp := range sortedKeys(set) {
+		if !g.Facts.Imports[imp] {
+			return fmt.Errorf("test edit refuted: %s imports %q, which it did not import at the pinned world; the %s role admits no novel import", f, imp, rolePythonRegressionTestEdit)
 		}
 	}
 	return nil
@@ -1199,23 +1394,29 @@ func (e *Engine) coverageWorld(taskID string) string {
 // Returns nothing when no world was recorded: a grant must be bound to the world its
 // coverage was computed in, and inventing one here is exactly the substitution the
 // pinned-world discipline exists to refuse.
-func (e *Engine) authoredTestEditGrants(ctx context.Context, taskID string, planned []string, authored authoredEvidence) []testEditGrant {
+//
+// Python grants are minted here and only here: authored evidence is the one
+// instrument that can govern a production .py (RULING-385 B2). The second
+// result is why each planned pytest file got none.
+func (e *Engine) authoredTestEditGrants(ctx context.Context, taskID string, planned []string, authored authoredEvidence) ([]testEditGrant, []string) {
 	world := e.coverageWorld(taskID)
 	if strings.TrimSpace(world) == "" || len(planned) == 0 {
-		return nil
+		return nil, nil
 	}
 	already := map[string]bool{}
 	for _, g := range e.testEditGrants(taskID) {
 		already[g.Path] = true
 	}
 	grants, _ := testEditGrants(ctx, world, planned, nil, authored, gitShowAt(e.Repo.Root))
+	py, pyReasons := pythonTestEditGrants(ctx, e.pythonWorld(world), planned, authored)
+	grants = append(grants, py...)
 	var out []testEditGrant
 	for _, g := range grants {
 		if !already[g.Path] {
 			out = append(out, g)
 		}
 	}
-	return out
+	return out, pyReasons
 }
 
 // A RESTORATION FAILURE MUST NOT DESTROY THE OBLIGATION IT WAS PROTECTING, AND

@@ -60,6 +60,7 @@ var publicCommands = []command{
 	{Name: "proposal", Args: "list|show|approve ...", Summary: "inspect or approve inert objective proposals received through GitHub"},
 	{Name: "review", Args: "submit --file <artifact>", Summary: "relay a reviewer's complete review artifact to the control process, which validates and publishes it"},
 	{Name: "quarantine", Args: "status|inspect|activate ...", Summary: "inspect, or with the owner's exact authorization quarantine, a damaged session record"},
+	{Name: "python-parser", Args: "measure <python>|status", Summary: "report a Python interpreter's identity (approves nothing), or verify the python_parser approval"},
 	{Name: "routine-scan", Summary: "classify tracked files by how routine a change to them would be"},
 	{Name: "help", Summary: "show this help"},
 }
