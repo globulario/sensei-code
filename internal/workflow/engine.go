@@ -6151,6 +6151,16 @@ func (e *Engine) runCandidate(ctx context.Context, sc *sensei.Client, start cert
 		// own authority over created files and existing tests.
 		operative := e.operativePlanAttempt(taskID)
 		mutations := candidateTestStateAt(ctx, workspace, tc.Identity.BaseSHA, capture.Tree, capture.Paths, diff)
+		mutations.Python, mutations.Context = e.pythonParser(), ctx
+		// No ignored output may be candidate content (RULING-385 B1): it was
+		// classified at the operative attempt's world out of every artifact
+		// question on the premise that capture cannot hold it. Recomputed
+		// from that world, never read from the worktree's rules.
+		if _, ignored, err := ignoredOutputFacts(ctx, e.Repo, operative.World, operative.Plan.Files); err != nil {
+			return candidateNotConverged, plan, lastReview, lastAudit, fmt.Errorf("ignored output refuted: the operative plan's ignored outputs could not be re-established at %s: %v", short12(operative.World), err)
+		} else if err := inspectIgnoredOutputs(capture.Paths, ignored); err != nil {
+			return candidateNotConverged, plan, lastReview, lastAudit, err
+		}
 		//
 		// The refusal is unchanged (DF-48 changes routing, not refusal): an
 		// omission by an operative attempt valid at this base is typed as a
@@ -9208,6 +9218,9 @@ func (e *Engine) routePlan(ctx context.Context, sc *sensei.Client, start certifi
 		DeclaredConsequences: d.Consequences,
 		DeclaredEffects:      d.DeclaredEffects,
 		DerivedCoverage:      e.derivedCoverage(ctx, taskID, d.Files, d.ProspectiveSurfaces),
+		// Classified before any artifact question is asked, at the governed
+		// base, and stated in the session as an inventory (RULING-385 B1).
+		IgnoredOutputs: e.ignoredOutputs(ctx, taskID, d.Files),
 	}
 	// The grant state just derived is authority only if it was recorded: a
 	// write that failed is this plan's failure, never an empty grant set.
@@ -9266,7 +9279,7 @@ func (e *Engine) routePlan(ctx context.Context, sc *sensei.Client, start certifi
 	// The canonical route is computed here, before any test edit is reconciled,
 	// and whether it probed is kept: it decides below whether the authored
 	// instrument was consulted at all (F4b, RULING-258).
-	probed := probeNeeded(routeAuthorityForAction(scoped, claims, action), false)
+	probed := probeNeeded(routeAuthorityForAction(scoped, claims, action.pendingAuthoredPython()), false)
 	if probed {
 		unexamined, docs, prod, err := e.unexaminedPlannedFiles(sc, start, task, action, scoped)
 		if err != nil {
@@ -9287,7 +9300,9 @@ func (e *Engine) routePlan(ctx context.Context, sc *sensei.Client, start certifi
 		//
 		// At the world the coverage computation used, never a freshly resolved one: two
 		// worlds would authorize an edit against bytes neither answer describes.
-		if extra := e.authoredTestEditGrants(ctx, taskID, d.Files, authored); len(extra) != 0 {
+		extra, pyReasons := e.authoredTestEditGrants(ctx, taskID, d.Files, authored)
+		action.PythonGrantReasons = pyReasons
+		if len(extra) != 0 {
 			merged := append(e.testEditGrants(taskID), extra...)
 			// The attempt's COMPLETE grant state, derived and authored together:
 			// the newest record for an attempt is the whole of it. Installed
@@ -9691,7 +9706,8 @@ func (e *Engine) recordAuthoredTestEditGrants(ctx context.Context, taskID string
 	//
 	// At the world the coverage computation used, never a freshly resolved one: two
 	// worlds would authorize an edit against bytes neither answer describes.
-	extra := e.authoredTestEditGrants(ctx, taskID, d.Files, authored)
+	extra, pyReasons := e.authoredTestEditGrants(ctx, taskID, d.Files, authored)
+	action.PythonGrantReasons = pyReasons
 	if len(extra) == 0 {
 		return nil
 	}
@@ -10512,9 +10528,22 @@ after the work is done: read the file's import block before you plan the witness
   Declaring one path twice is only read when the entries say the SAME thing. Entries
     that disagree state no single outcome and are not read here at all; that file is
     checked only once the candidate exists.
+  An existing pytest file (test_*.py, *_test.py) is edited only under the
+    python-regression-test-edit role: a planned production .py governed by an authored
+    invariant, which the test imports by an exact static form (import m, from m import x,
+    from p import m) resolved under the source roots the repository's pyproject.toml
+    declares. A module reached only by a runtime sys.path edit has no identity there and
+    grants nothing. Declare it with "operation" and "imports" only, never "package" or
+    "build_constraints"; each import is written "a.b" for "import a.b" and "a.b:name" for
+    "from a.b import name" (relative: ".:name", "..pkg:name"). The edited file must still
+    parse, and may import nothing it does not import at the pinned base.
 An omitted field declares nothing and is checked only once the candidate exists. Nothing
 here grants anything: a declaration inside the pinned facts is admitted, and the
 candidate-time check still judges the file that is actually produced.
+A planned path the repository ignores at the pinned base and does not track -- a
+generated run output under an ignored directory -- is never part of the candidate: it is
+reported as an ignored output and authorizes nothing. List it only if the plan's steps
+produce it; never plan source, tests, documents or configuration there.
 When a step or the consequences use "publish" or "truncate" for an operation that is not
 outward, you may say so under "declared_effects"; without it such a word is read as an
 outward action the plan declares, and escalates. Each entry names ONE occurrence: "statement" is "step" (with
@@ -11724,7 +11753,7 @@ func (e *Engine) implement(ctx context.Context, sc *sensei.Client, start certifi
 			// return to the architect above is terminal the same way: no later
 			// implementor's work can bring a path the operative plan does not
 			// name into its scope.
-			if isProspectiveSurfaceRefutation(err) || isProductionScopeRefutation(err) {
+			if isProspectiveSurfaceRefutation(err) || isProductionScopeRefutation(err) || isIgnoredOutputRefutation(err) {
 				fail(err)
 				return
 			}
@@ -12213,6 +12242,14 @@ Return ONLY the same architecture JSON contract as before.`, planAdmissionRefusa
 
 func isProspectiveSurfaceRefutation(err error) bool {
 	return err != nil && (strings.HasPrefix(err.Error(), "prospective surface refuted:") || strings.HasPrefix(err.Error(), "test edit refuted:"))
+}
+
+// isIgnoredOutputRefutation recognises the refusal of a candidate holding a
+// planned ignored output (RULING-385 B1). Terminal like a test-edit refutation:
+// planning governed that path as never candidate content, and a later
+// implementor has no authority to reinterpret that.
+func isIgnoredOutputRefutation(err error) bool {
+	return err != nil && strings.HasPrefix(err.Error(), "ignored output refuted:")
 }
 
 // isProductionScopeRefutation recognises the refusal inspectProductionScope

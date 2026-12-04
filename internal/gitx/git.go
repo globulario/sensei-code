@@ -404,6 +404,59 @@ func (r Repo) TreeEntryAt(ctx context.Context, rev, path string) (bool, error) {
 	return present, nil
 }
 
+// EntryKindAt reports what the tree of rev holds at exactly path: "blob",
+// "tree", "symlink" or "gitlink", or "" when it positively holds nothing
+// there. Every failure, and any listing that is not one record for exactly
+// that path, is an error.
+func (r Repo) EntryKindAt(ctx context.Context, rev, path string) (string, error) {
+	if err := r.checkObjectRead(ctx, rev, path); err != nil {
+		return "", err
+	}
+	out, err := r.readObject(ctx, "ls-tree", "-z", "--full-tree", rev, "--", path)
+	if err != nil {
+		return "", err
+	}
+	records := splitZ(string(out))
+	if len(records) == 0 {
+		return "", nil
+	}
+	kinds, _, err := treeKinds(out)
+	if err != nil || len(records) != 1 {
+		return "", fmt.Errorf("git ls-tree %s -- %q: not exactly one record for the path: %q", rev, path, out)
+	}
+	k, ok := kinds[path]
+	if !ok {
+		return "", fmt.Errorf("git ls-tree %s -- %q: the record names another path: %q", rev, path, out)
+	}
+	return k, nil
+}
+
+// NamesAt lists the names of the entries the tree of rev holds directly in
+// dir ("." is the root tree): bare names, every kind. dir must be a tree at
+// rev; anything else, and every failure, is an error.
+func (r Repo) NamesAt(ctx context.Context, rev, dir string) ([]string, error) {
+	treeish := rev
+	if dir != "." {
+		if err := r.checkObjectRead(ctx, rev, dir); err != nil {
+			return nil, err
+		}
+		treeish = rev + ":" + dir
+	} else if err := r.checkObjectRead(ctx, rev, "x"); err != nil {
+		return nil, err
+	}
+	out, err := r.readObject(ctx, "ls-tree", "-z", "--name-only", treeish)
+	if err != nil {
+		return nil, err
+	}
+	names := splitZ(string(out))
+	for _, n := range names {
+		if n == "" || strings.Contains(n, "/") {
+			return nil, fmt.Errorf("git ls-tree %s: unexpected entry name %q", treeish, n)
+		}
+	}
+	return names, nil
+}
+
 // entryListed reads an ls-tree -z listing for path: no record is absence,
 // exactly one record for exactly path is presence, anything else is an error.
 func entryListed(out []byte, path string) (bool, error) {

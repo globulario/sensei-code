@@ -26,6 +26,7 @@ package workflow
 // unmet.
 
 import (
+	"context"
 	"strings"
 	"testing"
 )
@@ -259,23 +260,60 @@ func TestAPlannedPytestFileOpensItsOwnTestGovernanceGap(t *testing.T) {
 	if !open || r.Gap.Kind != gapPythonTestGovernanceUnestablished || len(r.Gap.Scope) != 1 || r.Gap.Scope[0] != "tests/unit/test_mesh.py" {
 		t.Fatalf("an examined module admitted its pytest file: %+v (open=%v)", r, open)
 	}
-	// Operational authority cannot launder one either: no grant for Python exists, so a
-	// recorded one is not consulted.
+	// SLICE B (RULING-385 B2) CHANGES THIS ASSERTION DELIBERATELY. Slice A held that an
+	// operational-authority entry could not admit a pytest file because no Python grant
+	// existed. One now does: the engine sets OperationalAuthority only from RECORDED
+	// test-edit grants (operationalFiles), and a python-regression-test-edit grant is
+	// one. What must still hold is that only a PYTHON grant can put a .py path there --
+	// TestAGoGrantNeverAuthorizesAPytestFile -- and that the pending copy the probe
+	// decision reads opens no Python gap while the authored instrument is unconsulted.
 	a.OperationalAuthority = []string{"tests/unit/test_mesh.py"}
-	if r, open := unexaminedCoverageGap(a, blindSpotReading{}); !open || r.Gap.Kind != gapPythonTestGovernanceUnestablished {
-		t.Fatalf("an operational-authority entry admitted a pytest file: %+v (open=%v)", r, open)
+	if r, open := unexaminedCoverageGap(a, blindSpotReading{}); open && r.Gap.Kind == gapPythonTestGovernanceUnestablished {
+		t.Fatalf("a recorded Python grant did not settle its pytest file: %+v", r)
+	}
+	if r, open := unexaminedCoverageGap(planAction("tests/unit/test_mesh.py").pendingAuthoredPython(), blindSpotReading{}); open && r.Gap.Kind == gapPythonTestGovernanceUnestablished {
+		t.Fatalf("the probe decision's pending copy opened the Python gap before the authored instrument ran: %+v", r)
+	}
+}
+
+// Only a Python grant authorizes a pytest file: the Go predicate grants only *_test.go,
+// and a covered Go neighbour gives the Python predicate nothing to bind.
+func TestAGoGrantNeverAuthorizesAPytestFile(t *testing.T) {
+	ctx := context.Background()
+	world := "w"
+	read := func(_ context.Context, _, f string) ([]byte, error) {
+		switch f {
+		case "pkg/a.go", "pkg/a_test.go":
+			return []byte("package pkg\n"), nil
+		case "pkg/test_a.py":
+			return []byte("import pkg.a\n"), nil
+		}
+		return nil, errNotAtWorld
+	}
+	planned := []string{"pkg/a.go", "pkg/a_test.go", "pkg/test_a.py"}
+	grants, _ := testEditGrants(ctx, world, planned, []CoverageAnchor{{File: "pkg/a.go", Requirement: "r"}},
+		authoredEvidence{World: world, ByFile: map[string][]string{"pkg/a.go": {"inv.a"}}}, read)
+	for _, f := range operationalFiles(grants) {
+		if classifyArtifact(f) == classTestPython {
+			t.Fatalf("the Go predicate granted a pytest file: %v", grants)
+		}
+	}
+	py, reasons := pythonTestEditGrants(ctx, pythonWorld{World: world, Read: read, Kind: func(context.Context, string, string) (string, error) { return "blob", nil }},
+		planned, authoredEvidence{World: world, ByFile: map[string][]string{"pkg/a.go": {"inv.a"}}})
+	if len(py) != 0 || len(reasons) == 0 {
+		t.Fatalf("a governed Go neighbour granted a pytest edit: %v %v", py, reasons)
 	}
 }
 
 // The Python test-governance gap is disposed out of band with its own remedy, which
-// names the missing Python grant rather than a Go neighbour that could never help.
+// names the Python grant's conditions rather than a Go neighbour that could never help.
 func TestThePythonTestGovernanceGapCarriesItsOwnRemedy(t *testing.T) {
 	if closureOwnerFor(gapPythonTestGovernanceUnestablished) != closureOwnerOutOfBand {
 		t.Fatal("a Python test-governance gap is not closable by reasoning and must be typed out-of-band")
 	}
 	gap := GapIdentity{Kind: gapPythonTestGovernanceUnestablished, Scope: []string{"tests/unit/test_mesh.py"}}
 	remedy := remedyForGap(gap, "/src/face-builder", "github.com/davecourtois/face-builder")
-	for _, want := range []string{"no graph operation can establish this", "no test-edit grant exists for Python", "tests/unit/test_mesh.py"} {
+	for _, want := range []string{"no graph operation can establish this", "python-regression-test-edit grant", "approved Python parser", "tests/unit/test_mesh.py"} {
 		if !strings.Contains(remedy, want) {
 			t.Errorf("the remedy does not say %q: %s", want, remedy)
 		}

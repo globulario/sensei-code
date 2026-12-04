@@ -100,6 +100,9 @@ func main() {
 		case "quarantine":
 			fatalIf(session.QuarantineCommand(ctx, repo.Root, os.Args[2:], os.Stdout))
 			return
+		case "python-parser":
+			fatalIf(runPythonParser(ctx, cfg, os.Args[2:], os.Stdout))
+			return
 		case "routine-scan":
 			fatalIf(runRoutineScan(ctx, repo, cfg, os.Args[2:]))
 			return
