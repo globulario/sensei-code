@@ -936,3 +936,27 @@ func TestN3MandatoryPluginExclusionsSurviveAnyConfiguredList(t *testing.T) {
 		}
 	}
 }
+
+// Python through the execution service, by the same classifier: a planned production
+// module is editable, an unplanned one is refused, and a planned pytest file is refused
+// because no test-edit grant can exist for it.
+func TestN3PythonEditsFollowTheSharedClassifier(t *testing.T) {
+	r := newExecRig(t, "true", "src/fb/mesh.py", "tests/unit/test_mesh.py")
+	writeFiles(t, r.work, map[string]string{
+		"src/fb/mesh.py":          "def mesh():\n    return 1\n",
+		"src/fb/io.py":            "def io():\n    return 1\n",
+		"tests/unit/test_mesh.py": "def test_mesh():\n    assert True\n",
+	})
+	c := r.client()
+	patch := func(p string) map[string]any {
+		return map[string]any{"path": p, "expected_sha256": fileSHA(t, filepath.Join(r.work, p)), "old_string": "return 1", "new_string": "return 2"}
+	}
+	c.refused("apply_patch", patch("src/fb/io.py"), refuseGrant)
+	pytest := map[string]any{"path": "tests/unit/test_mesh.py", "expected_sha256": fileSHA(t, filepath.Join(r.work, "tests/unit/test_mesh.py")),
+		"old_string": "assert True", "new_string": "assert False"}
+	c.refused("apply_patch", pytest, refuseGrant)
+	if b, _ := os.ReadFile(filepath.Join(r.work, "tests/unit/test_mesh.py")); !strings.Contains(string(b), "assert True") {
+		t.Fatal("an ungranted pytest edit was written")
+	}
+	c.ok("apply_patch", patch("src/fb/mesh.py"))
+}

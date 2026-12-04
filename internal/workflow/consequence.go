@@ -233,6 +233,14 @@ const (
 	// automatically protects "files a governed invariant or failure mode directly names".
 	// So authority comes from governed knowledge, never from the document's own text.
 	classDocument artifactClass = "document"
+	// classProductionPython answers to per-file EXAMINATION only: its own awareness_preflight
+	// proving coverage. Every derivation family reads Go ASTs and no prospective role
+	// governs a Python create, so neither can settle one; a .py the graph has not examined
+	// stays a coverage gap.
+	classProductionPython artifactClass = "production-python"
+	// classTestPython is a pytest file. It answers to test-governance evidence, and no
+	// Python test-edit grant exists, so a planned one is a test-governance gap.
+	classTestPython artifactClass = "test-python"
 	// classUnsupported is everything no evidence class covers. It fails closed: an
 	// artifact nobody can prove anything about is a knowledge limit, not a pass.
 	classUnsupported artifactClass = "unsupported"
@@ -253,6 +261,17 @@ func classifyArtifact(file string) artifactClass {
 		return classProductionGo
 	case strings.HasSuffix(c, ".md"):
 		return classDocument
+	case strings.HasSuffix(c, ".py"):
+		// pytest's default collection rule. conftest.py is neither production nor a test
+		// module, and has no evidence class: it falls to unsupported, as .pyi does.
+		switch base := path.Base(c); {
+		case base == "conftest.py":
+			return classUnsupported
+		case strings.HasPrefix(base, "test_"), strings.HasSuffix(base, "_test.py"):
+			return classTestPython
+		default:
+			return classProductionPython
+		}
 	default:
 		// NOT a silent pass. A Makefile, a shell script or an image is an artifact no
 		// evidence class here can prove anything about, and saying so is the honest
@@ -299,6 +318,30 @@ func (a Action) ungrantedTestArtifacts() []string {
 	return out
 }
 
+// pythonTestArtifacts are the planned pytest files. No Python test-edit grant exists and
+// tests are never probed, so every one is ungoverned: its own test-governance gap, never
+// the unsupported-artifact gap and never the production-coverage question.
+func (a Action) pythonTestArtifacts() []string {
+	var out []string
+	for _, f := range a.Files {
+		if c := path.Clean(strings.TrimSpace(f)); classifyArtifact(c) == classTestPython {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// isProductionArtifact is the production-coverage question's membership: production Go
+// and production Python, and nothing else.
+func isProductionArtifact(c artifactClass) bool {
+	return c == classProductionGo || c == classProductionPython
+}
+
+// isTestArtifact is test-governance membership: *_test.go and pytest files.
+func isTestArtifact(c artifactClass) bool {
+	return c == classTestGo || c == classTestPython
+}
+
 func (a Action) architecturalFiles() []string {
 	// Grants are recorded canonical (path.Clean of the trimmed plan
 	// spelling); the plan's own spelling is whatever the architect wrote,
@@ -317,13 +360,13 @@ func (a Action) architecturalFiles() []string {
 		if skip[c] {
 			continue
 		}
-		// ONLY PRODUCTION GO ANSWERS TO SOURCE COVERAGE. A test artifact never joins the
-		// production-coverage question, granted or not.
+		// ONLY PRODUCTION SOURCE (Go or Python) ANSWERS TO SOURCE COVERAGE. A test artifact
+		// never joins the production-coverage question, granted or not.
 		// Subtracting only the GRANTED ones left an ungranted test here, where the graph
 		// was then asked for source coverage of a file no derivation family reads — the
 		// false gap W3 hit. Ungranted tests are routed to their own evidence class by
 		// ungrantedTestArtifacts.
-		if classifyArtifact(c) != classProductionGo {
+		if !isProductionArtifact(classifyArtifact(c)) {
 			continue
 		}
 		out = append(out, c)
@@ -1463,7 +1506,7 @@ func (a Action) unsupportedArtifacts() []string {
 
 // probeSet are the planned files worth asking the graph about ONE AT A TIME.
 //
-// Production Go, for its coverage verdict, plus DOCUMENTS, for the identity of the
+// Production Go and Python, for their coverage verdict, plus DOCUMENTS, for the identity of the
 // invariants that protect them. Passing only architecturalFiles() left documents
 // unprobed, so their evidence record stayed absent and every document read as "the graph
 // never looked" -- fail-closed, but permanently, which is a different defect from the one
@@ -1477,7 +1520,7 @@ func (a Action) probeSet() []string {
 	for _, f := range a.Files {
 		c := path.Clean(strings.TrimSpace(f))
 		switch classifyArtifact(c) {
-		case classProductionGo, classDocument:
+		case classProductionGo, classProductionPython, classDocument:
 			out = append(out, c)
 		}
 	}

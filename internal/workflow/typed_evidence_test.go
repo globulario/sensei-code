@@ -199,6 +199,94 @@ func TestTheTestGovernanceGapIsDisposedWithItsOwnScopeAndRemedy(t *testing.T) {
 	}
 }
 
+// PYTHON EVIDENCE CLASSES. A Python repository's production modules and pytest files are
+// classified by base name; everything else Python-shaped stays unsupported, and no Go
+// classification moves.
+func TestPythonArtifactsAreClassifiedByBaseName(t *testing.T) {
+	for f, want := range map[string]artifactClass{
+		"src/facebuilder/mesh.py":           classProductionPython,
+		"src/facebuilder/__init__.py":       classProductionPython,
+		"src/facebuilder/test_helpers/x.py": classProductionPython, // a directory named test_ is not a test file
+		"src/facebuilder/testing.py":        classProductionPython, // prefix "test" without the underscore
+		"tests/unit/test_mesh.py":           classTestPython,
+		"src/facebuilder/mesh_test.py":      classTestPython,
+		" ./tests/unit/test_mesh.py ":       classTestPython,
+		"tests/conftest.py":                 classUnsupported,
+		"conftest.py":                       classUnsupported,
+		"src/facebuilder/mesh.pyi":          classUnsupported,
+		"src/facebuilder/mesh.pyc":          classUnsupported,
+		"internal/x/thing.go":               classProductionGo,
+		"internal/x/test_helpers.go":        classProductionGo,
+		"internal/x/thing_test.go":          classTestGo,
+		"docs/architecture/x.md":            classDocument,
+		"Makefile":                          classUnsupported,
+	} {
+		if got := classifyArtifact(f); got != want {
+			t.Errorf("classifyArtifact(%q) = %q, want %q", f, got, want)
+		}
+	}
+}
+
+// A planned pytest file fails closed with ITS OWN test-governance gap: never the
+// unsupported-artifact gap the Python run hit, never production coverage, and never
+// passed silently -- no Python test-edit grant exists to govern it.
+func TestAPlannedPytestFileOpensItsOwnTestGovernanceGap(t *testing.T) {
+	for _, f := range []string{"tests/unit/test_mesh.py", "src/facebuilder/mesh_test.py"} {
+		a := planAction(f)
+		if arch := a.architecturalFiles(); len(arch) != 0 {
+			t.Errorf("%s joined the production-coverage question: %v", f, arch)
+		}
+		r, open := unexaminedCoverageGap(a, blindSpotReading{})
+		if !open {
+			t.Fatalf("%s raised no gap", f)
+		}
+		if r.Gap.Kind != gapPythonTestGovernanceUnestablished || len(r.Gap.Scope) != 1 || r.Gap.Scope[0] != f {
+			t.Fatalf("%s: gap = %+v, want the Python test-governance gap over exactly it", f, r.Gap)
+		}
+		if r.Basis != BasisLacksKnowledge || !strings.Contains(r.Condition, "Python test") {
+			t.Errorf("%s: basis %v, condition %q", f, r.Basis, r.Condition)
+		}
+		// The region route puts it to the same owner.
+		if rr, open := regionArtifactGap(planAction(f)); !open || rr.Gap.Kind != gapPythonTestGovernanceUnestablished {
+			t.Errorf("%s: regionArtifactGap = %+v, open=%v", f, rr, open)
+		}
+	}
+	// Beside an examined production module the pytest file is still ungoverned: the
+	// examined neighbour establishes no Python test grant.
+	a := Action{Files: []string{"src/facebuilder/mesh.py", "tests/unit/test_mesh.py"},
+		Examined: []string{"src/facebuilder/mesh.py"}, Present: []string{"src/facebuilder/mesh.py"}}
+	r, open := unexaminedCoverageGap(a, blindSpotReading{})
+	if !open || r.Gap.Kind != gapPythonTestGovernanceUnestablished || len(r.Gap.Scope) != 1 || r.Gap.Scope[0] != "tests/unit/test_mesh.py" {
+		t.Fatalf("an examined module admitted its pytest file: %+v (open=%v)", r, open)
+	}
+	// Operational authority cannot launder one either: no grant for Python exists, so a
+	// recorded one is not consulted.
+	a.OperationalAuthority = []string{"tests/unit/test_mesh.py"}
+	if r, open := unexaminedCoverageGap(a, blindSpotReading{}); !open || r.Gap.Kind != gapPythonTestGovernanceUnestablished {
+		t.Fatalf("an operational-authority entry admitted a pytest file: %+v (open=%v)", r, open)
+	}
+}
+
+// The Python test-governance gap is disposed out of band with its own remedy, which
+// names the missing Python grant rather than a Go neighbour that could never help.
+func TestThePythonTestGovernanceGapCarriesItsOwnRemedy(t *testing.T) {
+	if closureOwnerFor(gapPythonTestGovernanceUnestablished) != closureOwnerOutOfBand {
+		t.Fatal("a Python test-governance gap is not closable by reasoning and must be typed out-of-band")
+	}
+	gap := GapIdentity{Kind: gapPythonTestGovernanceUnestablished, Scope: []string{"tests/unit/test_mesh.py"}}
+	remedy := remedyForGap(gap, "/src/face-builder", "github.com/davecourtois/face-builder")
+	for _, want := range []string{"no graph operation can establish this", "no test-edit grant exists for Python", "tests/unit/test_mesh.py"} {
+		if !strings.Contains(remedy, want) {
+			t.Errorf("the remedy does not say %q: %s", want, remedy)
+		}
+	}
+	for _, unwanted := range []string{"sensei import --refresh", "derived coverage"} {
+		if strings.Contains(remedy, unwanted) {
+			t.Errorf("the remedy offers %q, which cannot establish a Python test grant: %s", unwanted, remedy)
+		}
+	}
+}
+
 // ── Required-test observations correlated with broker execution ──────────────
 //
 // LAW: a required test is discharged by being EXECUTED and PASSING against the

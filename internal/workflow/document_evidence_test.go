@@ -262,3 +262,64 @@ func TestTheProbeSetCoversProductionAndDocumentsOnly(t *testing.T) {
 		}
 	}
 }
+
+// Python artifacts no evidence class covers -- conftest.py and stub files -- fail closed
+// with the unsupported-artifact gap, exactly as other unsupported kinds do.
+func TestUnsupportedPythonArtifactsFailClosed(t *testing.T) {
+	for _, f := range []string{"tests/conftest.py", "src/facebuilder/mesh.pyi"} {
+		a := docAction(f)
+		if got := a.probeSet(); len(got) != 0 {
+			t.Errorf("%s was probed: %v", f, got)
+		}
+		r, open := unexaminedCoverageGap(a, blindSpotReading{})
+		if !open || r.Gap.Kind != gapUnsupportedArtifact || len(r.Gap.Scope) != 1 || r.Gap.Scope[0] != f {
+			t.Errorf("%s: gap = %+v (open=%v), want the unsupported-artifact gap over it", f, r.Gap, open)
+		}
+	}
+}
+
+// Production Python joins the production-coverage question and the probe set; pytest
+// files and conftest.py join neither.
+func TestProductionPythonIsProbedAndPytestIsNot(t *testing.T) {
+	a := docAction("src/facebuilder/mesh.py", "tests/unit/test_mesh.py", "tests/conftest.py", "README.md")
+	if got := a.architecturalFiles(); len(got) != 1 || got[0] != "src/facebuilder/mesh.py" {
+		t.Errorf("architectural set = %v, want only the production module", got)
+	}
+	probe := a.probeSet()
+	if strings.Join(probe, " ") != "src/facebuilder/mesh.py README.md" {
+		t.Errorf("probe set = %v, want the production module and the document", probe)
+	}
+}
+
+// The per-file probe records a production module's authored invariants and its
+// examination, as it does for production Go.
+func TestThePerFileProbeRecordsProductionPythonEvidence(t *testing.T) {
+	region := scopedPreflight(t, `{"status":"PREFLIGHT_STATUS_OK",`+
+		`"coverage":{"sufficient":true,"direct_anchor_count":2,"file_count":2,"indexed_file_count":2},`+
+		`"change_risk":{"blast_radius":"BLAST_RADIUS_LOCAL","approval_gate":"APPROVAL_GATE_NONE"},`+
+		identifiedAuthority+`}`)
+	ask := func(f string) (sensei.PreflightDecision, error) {
+		c := sensei.Coverage{FileCount: 1, IndexedFileCount: 1, Sufficient: true, DirectAnchorCount: 1}
+		var invs []sensei.Invariant
+		if f == "src/facebuilder/mesh.py" {
+			invs = []sensei.Invariant{{ID: "inv.facebuilder.mesh"}}
+		} else {
+			c = sensei.Coverage{FileCount: 1}
+		}
+		return sensei.PreflightDecision{Status: sensei.PreflightOK, Authority: region.Authority, Coverage: c, DirectInvariants: invs}, nil
+	}
+	a := docAction("src/facebuilder/mesh.py", "src/facebuilder/io.py")
+	un, _, prod, err := unexaminedFiles(StageCandidateEdit, 2, ask, a.probeSet(), region)
+	if err != nil {
+		t.Fatalf("unexaminedFiles: %v", err)
+	}
+	if len(un) != 1 || un[0] != "src/facebuilder/io.py" {
+		t.Errorf("unexamined = %v, want only the module with no coverage", un)
+	}
+	if ids := prod["src/facebuilder/mesh.py"]; len(ids) != 1 || ids[0] != "inv.facebuilder.mesh" {
+		t.Errorf("the module's authored invariant was not captured: %v", prod)
+	}
+	if got := examinedOf(a, un); len(got) != 1 || got[0] != "src/facebuilder/mesh.py" {
+		t.Errorf("examined = %v, want the examined module", got)
+	}
+}

@@ -1154,3 +1154,69 @@ func df30Sensei(t *testing.T, state string) *sensei.Client {
 	t.Cleanup(func() { sc.Close() })
 	return sc
 }
+
+// PRODUCTION PYTHON IS SETTLED BY ITS OWN EXAMINATION ONLY. A present module the per-file
+// preflight examined leaves the gap; an unexamined one stays a coverage-unexamined member
+// whatever a derivation or a prospective unit names, because every derivation family
+// reads Go and no prospective role governs a Python create.
+func TestAProductionPythonFileIsSettledOnlyByExamination(t *testing.T) {
+	mod := "src/facebuilder/mesh.py"
+	examined := Action{Stage: StageCandidateEdit, Files: []string{mod}, Examined: []string{mod}, Present: []string{mod}}
+	if d := disposeCoverageGap(gapCoverageUnexamined, []string{mod}, examined, RequirementUnqualified); d.Open() || d.Settled[mod] != settledByExamination {
+		t.Fatalf("an examined present module was not settled by examination: %+v", d)
+	}
+	if r, open := unexaminedCoverageGap(examined, blindSpotReading{}); open {
+		t.Fatalf("an examined module opened a gap: %+v", r)
+	}
+	for name, action := range map[string]Action{
+		"unexamined, no other evidence":        {Present: []string{mod}},
+		"a derivation over the present module": {Present: []string{mod}, DerivedCoverage: lockAnchors(mod)},
+		"a valid prospective unit over the absent module": {
+			Absent: []string{mod}, Prospective: []prospectiveUnit{{Files: []string{mod}, Valid: true}}},
+		"examined but confirmed absent": {Absent: []string{mod}, Examined: []string{mod}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			action.Stage, action.Files, action.Unexamined = StageCandidateEdit, []string{mod}, []string{mod}
+			d := disposeCoverageGap(gapCoverageUnexamined, []string{mod}, action, RequirementUnqualified)
+			if !sameFiles(d.Unresolved, []string{mod}) {
+				t.Fatalf("the module was settled without its own examination: %+v", d)
+			}
+			r, open := unexaminedCoverageGap(action, blindSpotReading{})
+			if !open || r.Gap.Kind != gapCoverageUnexamined || !sameFiles(r.Gap.Scope, []string{mod}) {
+				t.Fatalf("the module left the coverage gap: %+v (open=%v)", r, open)
+			}
+		})
+	}
+}
+
+// A confirmed-absent production module is told the truth about how it can close: no
+// prospective role governs Python creation, so it must land in a prior commit and the
+// graph be refreshed. It is never offered the prospective-surface route.
+func TestAnAbsentProductionPythonFileNamesTheMissingCreateRole(t *testing.T) {
+	mod, present := "src/facebuilder/new_mesh.py", "src/facebuilder/io.py"
+	action := Action{Files: []string{mod, present}, Unexamined: []string{mod, present},
+		Absent: []string{mod}, Present: []string{present}}
+	r, open := unexaminedCoverageGap(action, blindSpotReading{})
+	if !open || !sameFiles(r.Gap.Scope, []string{mod, present}) {
+		t.Fatalf("gap = %+v (open=%v), want both modules unresolved", r, open)
+	}
+	remedy := remedyForCoverage(r.Gap, action, "/src/face-builder", "github.com/davecourtois/face-builder")
+	for _, want := range []string{mod, "no prospective role governs Python file creation", "prior commit", "graph be refreshed"} {
+		if !strings.Contains(remedy, want) {
+			t.Errorf("the remedy does not say %q: %s", want, remedy)
+		}
+	}
+	if strings.Contains(remedy, "prospective_surfaces") {
+		t.Errorf("an absent Python module was offered the prospective-surface route: %s", remedy)
+	}
+	// The present module keeps the graph-examination remedy.
+	if !strings.Contains(remedy, "graph examination of "+present) {
+		t.Errorf("the present module lost its examination remedy: %s", remedy)
+	}
+	// An absent Go create keeps its prospective-surface route.
+	goCreate := "internal/x/new.go"
+	goGap := GapIdentity{Kind: gapCoverageUnexamined, Scope: []string{goCreate}}
+	if got := remedyForCoverage(goGap, Action{Absent: []string{goCreate}}, "/src/x", "example.com/d"); !strings.Contains(got, "prospective_surfaces") {
+		t.Errorf("the Go create remedy changed: %s", got)
+	}
+}
