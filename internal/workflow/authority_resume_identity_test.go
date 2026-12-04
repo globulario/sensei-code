@@ -1049,8 +1049,23 @@ func TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective(
 
 	ctx, stop := context.WithCancel(context.Background())
 	defer stop()
-	if got := e.Resume(ctx, task); got != taskID {
-		t.Fatalf("Resume continued %q instead of the task it was given", got)
+	attempt := e.ResumeTask(ctx, task)
+	// The test returns on the captured request while the resumed invocation
+	// is still running in the fixture repository, and the TempDir cleanup
+	// then raced its writes ("directory not empty", CI run 47377178478).
+	// Cleanups run last-in-first-out, so this one -- registered after the
+	// repository and store -- stops the invocation and waits for it to end
+	// before either directory is removed.
+	t.Cleanup(func() {
+		stop()
+		select {
+		case <-attempt.Ended():
+		case <-time.After(15 * time.Second):
+			t.Error("the resumed invocation did not end after its caller stopped it")
+		}
+	})
+	if b := attempt.Binding(); b.Refusal != nil || attempt.TaskID != taskID {
+		t.Fatalf("Resume continued %q instead of the task it was given: %v", attempt.TaskID, b.Refusal)
 	}
 
 	// Answer the restored question the way a person does.
