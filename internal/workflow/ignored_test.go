@@ -144,6 +144,13 @@ func TestACandidateHoldingAnIgnoredOutputIsRefused(t *testing.T) {
 	if err == nil || !strings.HasPrefix(err.Error(), "ignored output refuted:") || !strings.Contains(err.Error(), "runs/mh/points.npz") {
 		t.Fatalf("a force-added ignored output was admitted: %v", err)
 	}
+	// A file beneath a planned output directory is that output's content.
+	if err := inspectIgnoredOutputs([]string{"runs/mh/sub/x.npz"}, []string{"runs/mh"}); err == nil {
+		t.Fatal("a file beneath a planned ignored directory was admitted")
+	}
+	if err := inspectIgnoredOutputs([]string{"runs/mhx/y.npz"}, []string{"runs/mh"}); err != nil {
+		t.Fatalf("a sibling sharing a name prefix was refused: %v", err)
+	}
 	// Terminal: no later implementor may retry past it.
 	if !isIgnoredOutputRefutation(err) {
 		t.Fatal("the refusal is not classified terminal")

@@ -95,3 +95,39 @@ func TestIgnoredAtFailsClosed(t *testing.T) {
 		}
 	}
 }
+
+// A planned path that begins with ':' is never handed to check-ignore, whose
+// pathspec magic would answer for another path (`:(top)runs/y.bin` for
+// runs/y.bin) or fail the whole batch (`:(glob)`). Review round 1, finding 3.
+func TestIgnoredAtNeverAsksAboutPathspecMagic(t *testing.T) {
+	r, w := ignoreWorld(t)
+	facts, err := r.IgnoredAt(context.Background(), w, []string{":(top)runs/y.bin", ":(glob)runs/*.bin", ":/runs/z.bin", "runs/y.bin"})
+	if err != nil {
+		t.Fatalf("magic paths spoiled the batch: %v", err)
+	}
+	for _, f := range facts[:3] {
+		if f.Ignored || !strings.Contains(f.Reason, "pathspec magic") {
+			t.Errorf("%s: %+v", f.Path, f)
+		}
+	}
+	if !facts[3].Ignored {
+		t.Errorf("the literal path lost its answer: %+v", facts[3])
+	}
+}
+
+func TestNamesAtListsOneTreeLevel(t *testing.T) {
+	r, w := ignoreWorld(t)
+	root, err := r.NamesAt(context.Background(), w, ".")
+	if err != nil || !strings.Contains(strings.Join(root, ","), ".gitignore") || strings.Contains(strings.Join(root, ","), "/") {
+		t.Fatalf("root %v %v", root, err)
+	}
+	if names, err := r.NamesAt(context.Background(), w, "sub"); err != nil || strings.Join(names, ",") != ".gitignore" {
+		t.Fatalf("sub %v %v", names, err)
+	}
+	if _, err := r.NamesAt(context.Background(), w, "absent-dir"); err == nil {
+		t.Fatal("an absent directory listed")
+	}
+	if _, err := r.NamesAt(context.Background(), "HEAD", "."); err == nil {
+		t.Fatal("a symbolic revision listed")
+	}
+}

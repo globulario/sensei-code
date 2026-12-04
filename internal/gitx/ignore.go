@@ -87,6 +87,13 @@ func (r Repo) IgnoredAt(ctx context.Context, rev string, paths []string) ([]Igno
 			facts[i].Reason = fmt.Sprintf("ancestor %s is a %s at the pinned world, not a directory", a, k)
 			continue
 		}
+		// check-ignore reads its paths as pathspecs, and a leading ':' is
+		// pathspec magic (`:(top)`, `:/`, `:(glob)`) it would interpret
+		// rather than match: such a path is never asked, so never ignored.
+		if strings.HasPrefix(p, ":") {
+			facts[i].Reason = "a leading ':' is pathspec magic to git check-ignore; the path is not asked"
+			continue
+		}
 		if _, dup := askAt[p]; !dup {
 			askAt[p] = len(ask)
 			ask = append(ask, p)

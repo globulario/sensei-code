@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -129,6 +130,14 @@ func TestPyprojectRoots(t *testing.T) {
 		"absolute root":             {toml: "[tool.pytest.ini_options]\npythonpath = [\"/usr/lib\"]\n", bad: true},
 		"non-string root":           {toml: "[tool.pytest.ini_options]\npythonpath = [1]\n", bad: true},
 		"where not a list":          {toml: "[tool.setuptools.packages.find]\nwhere = \"src\"\n", bad: true},
+		// Review round 1, finding 4: a layout declared by rules not read here
+		// is unsupported, never defaulted to the repository root.
+		"poetry packages":          {toml: "[tool.poetry]\npackages = [{include = \"x\", from = \"lib\"}]\n", bad: true},
+		"hatch table":              {toml: "[tool.hatch.build.targets.wheel]\npackages = [\"lib/x\"]\n", bad: true},
+		"hatchling backend":        {toml: "[build-system]\nbuild-backend = \"hatchling.build\"\n", bad: true},
+		"explicit setuptools list": {toml: "[tool.setuptools]\npackages = [\"x\"]\n", bad: true},
+		"setuptools py-modules":    {toml: "[tool.setuptools]\npy-modules = [\"x\"]\n", bad: true},
+		"setuptools backend":       {toml: "[build-system]\nbuild-backend = \"setuptools.build_meta\"\n[tool.setuptools.packages.find]\nwhere = [\"src\"]\n", roots: []string{"src"}},
 	} {
 		p, _, err := rt.Pyproject(context.Background(), []byte(tc.toml))
 		if tc.bad {
@@ -167,6 +176,32 @@ func TestSatisfies(t *testing.T) {
 		ok, err := Satisfies(tc.v, tc.spec)
 		if (err != nil) != tc.bad || ok != tc.ok {
 			t.Errorf("Satisfies(%q, %q) = %v, %v", tc.v, tc.spec, ok, err)
+		}
+	}
+}
+
+// RULING-386 §16: where the platform has resource limits, every answer is
+// produced under them, and an answer that does not say so is refused.
+func TestEveryAnswerRunsUnderResourceLimits(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no POSIX resource limits")
+	}
+	// Not approved(t): a program that cannot run must fail here, not skip.
+	exe, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("no python3 on PATH")
+	}
+	rep, err := invoke(context.Background(), exe, "syntax", []byte("x = 1\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(rep.Limits, ",") != "RLIMIT_CPU=30,RLIMIT_AS=2147483648" {
+		t.Fatalf("limits %v", rep.Limits)
+	}
+	for _, bad := range [][]string{nil, {"RLIMIT_CPU=30"}, {"RLIMIT_CPU=-1", "RLIMIT_AS=2147483648"},
+		{"RLIMIT_CPU=30", "RLIMIT_AS=4294967296"}, {"RLIMIT_CPU=30", "RLIMIT_CPU=30"}, {"RLIMIT_CPU=30", "RLIMIT_NOFILE=8"}} {
+		if limitsInForce(bad) {
+			t.Errorf("%v accepted as in force", bad)
 		}
 	}
 }

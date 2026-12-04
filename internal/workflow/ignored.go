@@ -116,8 +116,13 @@ func inspectIgnoredOutputs(paths, ignored []string) error {
 	}
 	var found []string
 	for _, p := range paths {
-		if is[p] {
-			found = append(found, p)
+		// The path itself, or anything beneath a planned output that is a
+		// directory (review round 1, note 9).
+		for q := p; q != "." && q != "/"; q = path.Dir(q) {
+			if is[q] {
+				found = append(found, p)
+				break
+			}
 		}
 	}
 	if len(found) == 0 {

@@ -35,6 +35,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -91,6 +92,7 @@ type report struct {
 	Stdlib         string          `json:"stdlib"`
 	Loaded         [][2]string     `json:"loaded"`
 	Late           [][2]string     `json:"late"`
+	Limits         []string        `json:"limits"`
 	Result         json.RawMessage `json:"result"`
 }
 
@@ -213,12 +215,25 @@ func (rt Runtime) Pyproject(ctx context.Context, src []byte) (Project, Identity,
 		PackageDir     map[string]any `json:"package_dir"`
 		Pythonpath     map[string]any `json:"pythonpath"`
 		RequiresPython map[string]any `json:"requires_python"`
+		BuildBackend   map[string]any `json:"build_backend"`
+		LayoutTables   []string       `json:"layout_tables"`
 	}
 	if err := strictDecode(raw, &r); err != nil || r.OK == nil {
 		return Project{}, Identity{}, fmt.Errorf("python parser: malformed pyproject result: %v", err)
 	}
 	if !*r.OK {
 		return Project{}, Identity{}, fmt.Errorf("pyproject.toml is malformed: %s", r.Error)
+	}
+	// A layout declared by rules this resolver does not read is unsupported,
+	// never defaulted to the repository root (RULING-386 R1).
+	if len(r.LayoutTables) > 0 {
+		return Project{}, Identity{}, fmt.Errorf("pyproject.toml declares its layout through %s, which this resolver does not read", strings.Join(r.LayoutTables, ", "))
+	}
+	if v, ok := present(r.BuildBackend); ok {
+		b, isString := v.(string)
+		if !isString || (b != "setuptools.build_meta" && b != "setuptools.build_meta:__legacy__") {
+			return Project{}, Identity{}, fmt.Errorf("pyproject.toml build-system.build-backend %v is not setuptools, whose package discovery this resolver does not read", v)
+		}
 	}
 	var roots []string
 	if v, ok := present(r.Find); ok {
@@ -477,6 +492,11 @@ func invoke(ctx context.Context, exe, mode string, input []byte) (report, error)
 	if rep.Implementation == "" || rep.Version == "" || rep.Stdlib == "" || len(rep.Result) == 0 {
 		return report{}, fmt.Errorf("python parser %s: incomplete output", exe)
 	}
+	// Resource ceilings where the platform has them (RULING-386 §16): the
+	// program applies them before reading input and says so, or no answer.
+	if runtime.GOOS != "windows" && !limitsInForce(rep.Limits) {
+		return report{}, fmt.Errorf("python parser %s: resource limits were not applied (%v)", exe, rep.Limits)
+	}
 	return rep, nil
 }
 
@@ -548,4 +568,23 @@ func (b *boundedBuffer) Write(p []byte) (int, error) {
 		return len(p), nil
 	}
 	return b.Buffer.Write(p)
+}
+
+// limitsInForce reports whether the program read back both ceilings as
+// finite and no higher than asked: CPU seconds and address-space bytes.
+func limitsInForce(limits []string) bool {
+	want := map[string]int64{"RLIMIT_CPU": 30, "RLIMIT_AS": 2 << 30}
+	if len(limits) != len(want) {
+		return false
+	}
+	for _, l := range limits {
+		name, v, ok := strings.Cut(l, "=")
+		n, err := strconv.ParseInt(v, 10, 64)
+		ceiling, known := want[name]
+		if !ok || err != nil || !known || n <= 0 || n > ceiling {
+			return false
+		}
+		delete(want, name)
+	}
+	return len(want) == 0
 }

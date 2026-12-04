@@ -42,8 +42,33 @@ func (w memWorld) kind(_ context.Context, _, f string) (string, error) {
 	return "", nil
 }
 
+// names lists dir's direct children; a directory the tree does not hold is
+// an error, as gitx.NamesAt makes it.
+func (w memWorld) names(_ context.Context, _, dir string) ([]string, error) {
+	prefix := dir + "/"
+	if dir == "." {
+		prefix = ""
+	}
+	seen := map[string]bool{}
+	for p := range w {
+		if rest, ok := strings.CutPrefix(p, prefix); ok && rest != "" {
+			first, _, _ := strings.Cut(rest, "/")
+			seen[first] = true
+		}
+	}
+	if len(seen) == 0 {
+		return nil, errNotAtWorld
+	}
+	out := make([]string, 0, len(seen))
+	for n := range seen {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out, nil
+}
+
 func (w memWorld) python(p pythonParser) pythonWorld {
-	return pythonWorld{World: teWorld, Read: w.read, Kind: w.kind, Parser: p}
+	return pythonWorld{World: teWorld, Read: w.read, Kind: w.kind, Names: w.names, Parser: p}
 }
 
 // approvedTestParser approves the host's python3 as measured.
@@ -144,6 +169,38 @@ func TestPythonTestEditGrantNegativeControls(t *testing.T) {
 		"requires-python not satisfied": {edit: func(w memWorld) {
 			w["pyproject.toml"] = "[project]\nrequires-python = \"<3.0\"\n[tool.setuptools.packages.find]\nwhere = [\"src\"]\n"
 		}, why: "does not satisfy"},
+		// Review round 1, finding 1: `from P import n` with P binding n by a
+		// form no token search sees. Real CPython imports impl.fit here.
+		"from-package star import": {edit: func(w memWorld) {
+			w["src/facebuilder/mask/__init__.py"] = "from .impl import *\n"
+			w["src/facebuilder/mask/impl.py"] = "def fit():\n    return 2\n"
+			w["tests/unit/test_mask.py"] = "from facebuilder.mask import fit\n"
+		}, why: "imports no governed planned production module"},
+		"from-package module __getattr__": {edit: func(w memWorld) {
+			w["src/facebuilder/mask/__init__.py"] = "def __getattr__(n):\n    return 3\n"
+			w["tests/unit/test_mask.py"] = "from facebuilder.mask import fit\n"
+		}, why: "imports no governed planned production module"},
+		"from-package comment only": {edit: func(w memWorld) {
+			w["src/facebuilder/mask/__init__.py"] = "# -*- coding: utf-7 -*-\n# +AAo-fit = 1\n"
+			w["tests/unit/test_mask.py"] = "from facebuilder.mask import fit\n"
+		}, why: "imports no governed planned production module"},
+		// Review round 1, finding 2: another root holds a competing top-level
+		// package of the same name.
+		"competing root for the name": {edit: func(w memWorld) {
+			w["tests/facebuilder/__init__.py"] = ""
+			w["tests/facebuilder/mask/__init__.py"] = ""
+			w["tests/facebuilder/mask/fit.py"] = "def align():\n    return 9\n"
+		}, why: "competes for the name"},
+		"competing module file in another root": {edit: func(w memWorld) {
+			w["tests/facebuilder.py"] = "align = None\n"
+		}, why: "competes for the name"},
+		// Review round 1, finding 4.
+		"no pyproject.toml": {edit: func(w memWorld) {
+			delete(w, "pyproject.toml")
+		}, why: "no pyproject.toml"},
+		"layout declared by poetry": {edit: func(w memWorld) {
+			w["pyproject.toml"] = "[tool.poetry]\npackages = [{include = \"facebuilder\", from = \"src\"}]\n"
+		}, why: "tool.poetry"},
 		"test does not parse at the world": {edit: func(w memWorld) {
 			w["tests/unit/test_mask.py"] = "from facebuilder.mask.fit import align\ndef f(:\n"
 		}, why: "does not parse"},
@@ -321,5 +378,19 @@ func TestFaceBuilderSpecimenImportKeys(t *testing.T) {
 	sort.Strings(parsed)
 	if strings.Join(parsed, ",") != strings.Join(sortedKeys(scanned), ",") {
 		t.Fatalf("parser %v scanner %v", parsed, sortedKeys(scanned))
+	}
+}
+
+// The positive side of finding 1's fix: an EMPTY package __init__.py, the
+// face-builder shape (carrier/__init__.py is the empty blob), still binds the
+// submodule by `from P import n`.
+func TestFromAnEmptyPackageImportsTheSubmodule(t *testing.T) {
+	p := approvedTestParser(t)
+	w := fbWorld()
+	w["src/facebuilder/mask/__init__.py"] = "\n  \n"
+	w["tests/unit/test_mask.py"] = "from facebuilder.mask import fit\n\n\ndef test_fit():\n    assert fit.align() == 1\n"
+	grants, reasons := pythonTestEditGrants(context.Background(), w.python(p), fbPlan, fbAuthored())
+	if len(grants) != 1 || grants[0].Python.ImportForm != "from facebuilder.mask import fit" {
+		t.Fatalf("grants %+v reasons %v", grants, reasons)
 	}
 }

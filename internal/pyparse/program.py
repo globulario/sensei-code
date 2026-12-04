@@ -20,6 +20,15 @@ import encodings.latin_1  # noqa: F401
 import encodings.utf_8  # noqa: F401
 import encodings.utf_8_sig  # noqa: F401
 
+try:  # POSIX only; where it exists the limits are mandatory (see main).
+    import resource
+except ImportError:
+    resource = None
+
+# Hard ceilings for one answer, applied before any input is read: CPU seconds
+# and address space. The caller also has a wall-clock timeout.
+LIMITS = (("RLIMIT_CPU", 30), ("RLIMIT_AS", 2 << 30))
+
 ABSENT = {"absent": True}
 
 
@@ -54,6 +63,29 @@ def syntax(data):
     return {"ok": True, "imports": sorted(imports)}
 
 
+# Tables through which a build backend or tool declares where packages live,
+# by rules this resolver does not read. Their presence is reported, and the
+# caller refuses the layout (RULING-386 R1: unsupported grants nothing).
+LAYOUT_TOOLS = ("poetry", "hatch", "pdm", "flit", "maturin", "scikit-build")
+
+
+def layout_tables(doc):
+    out = []
+    tool = doc.get("tool", {})
+    if not isinstance(tool, dict):
+        return ["tool"]
+    out += ["tool." + k for k in LAYOUT_TOOLS if k in tool]
+    st = tool.get("setuptools", {})
+    if not isinstance(st, dict):
+        out.append("tool.setuptools")
+    else:
+        if "packages" in st and not isinstance(st["packages"], dict):
+            out.append("tool.setuptools.packages")
+        if "py-modules" in st:
+            out.append("tool.setuptools.py-modules")
+    return sorted(out)
+
+
 def pyproject(data):
     try:
         doc = tomllib.loads(data.decode("utf-8"))
@@ -65,6 +97,8 @@ def pyproject(data):
         "package_dir": lookup(doc, "tool", "setuptools", "package-dir"),
         "pythonpath": lookup(doc, "tool", "pytest", "ini_options", "pythonpath"),
         "requires_python": lookup(doc, "project", "requires-python"),
+        "build_backend": lookup(doc, "build-system", "build-backend"),
+        "layout_tables": layout_tables(doc),
     }
 
 
@@ -78,6 +112,15 @@ def loaded_files():
 
 def main():
     mode, limit = sys.argv[1], int(sys.argv[2])
+    limits = []
+    if resource is not None:
+        for name, want in LIMITS:
+            which = getattr(resource, name)
+            _, hard = resource.getrlimit(which)
+            value = want if hard == resource.RLIM_INFINITY else min(want, hard)
+            resource.setrlimit(which, (value, value))
+            # Reported as read back, so the caller sees the limit in force.
+            limits.append("%s=%d" % (name, resource.getrlimit(which)[1]))
     # The identity is what was loaded BEFORE any input was read.
     loaded = loaded_files()
     data = sys.stdin.buffer.read(limit + 1)
@@ -102,6 +145,7 @@ def main():
         "stdlib": os.path.dirname(os.__file__),
         "loaded": loaded,
         "late": late,
+        "limits": limits,
         "result": result,
     }
     sys.stdout.write(json.dumps(out))

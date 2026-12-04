@@ -37,7 +37,20 @@ type pythonWorld struct {
 	World  string
 	Read   worldReader
 	Kind   entryKind
+	Names  entryNames
 	Parser pythonParser
+}
+
+// entryNames lists the bare names a directory of world holds ("." is the
+// root): every kind of entry. A directory that is not one is an error.
+type entryNames func(ctx context.Context, world, dir string) ([]string, error)
+
+// gitNamesAt lists directory entries through trusted git (gitx.NamesAt).
+func gitNamesAt(root string) entryNames {
+	repo := gitx.Repo{Root: root}
+	return func(ctx context.Context, world, dir string) ([]string, error) {
+		return repo.NamesAt(ctx, world, dir)
+	}
 }
 
 // pythonLayout is the source-root contract a pinned world declares
@@ -58,7 +71,7 @@ var pythonLayoutFiles = []string{"setup.py", "setup.cfg", "pytest.ini", "tox.ini
 
 // layout establishes the world's source roots from its pinned pyproject.toml.
 func (pw pythonWorld) layout(ctx context.Context) (pythonLayout, error) {
-	if pw.Read == nil || pw.Kind == nil || pw.Parser == nil || strings.TrimSpace(pw.World) == "" {
+	if pw.Read == nil || pw.Kind == nil || pw.Names == nil || pw.Parser == nil || strings.TrimSpace(pw.World) == "" {
 		return pythonLayout{}, errors.New("the Python world is not established")
 	}
 	for _, f := range pythonLayoutFiles {
@@ -75,7 +88,9 @@ func (pw pythonWorld) layout(ctx context.Context) (pythonLayout, error) {
 		return pythonLayout{}, fmt.Errorf("whether pyproject.toml exists at the pinned world could not be established: %v", err)
 	}
 	if k == "" {
-		return pythonLayout{Roots: []string{"."}, Defaulted: true}, nil
+		// No configuration declares any layout: the repository root is the
+		// default only for a pyproject.toml that declares none (R1).
+		return pythonLayout{}, errors.New("the pinned world holds no pyproject.toml, so no Python layout is declared")
 	}
 	if k != "blob" {
 		return pythonLayout{}, fmt.Errorf("pyproject.toml is a %s at the pinned world, not a file", k)
@@ -211,7 +226,27 @@ func (pw pythonWorld) moduleOf(ctx context.Context, l pythonLayout, file string)
 	case 0:
 		return pyModule{}, fmt.Errorf("%w: %s under roots %v (%s)", errPythonModuleUnresolved, file, l.Roots, strings.Join(why, "; "))
 	case 1:
-		return found[0], nil
+		// One identity for the FILE is not yet one file for the NAME: the
+		// import system takes the top-level package from the first root on
+		// sys.path holding anything of that name, so another root holding
+		// one competes, whatever its kind (R2: no competing identity).
+		m := found[0]
+		top, _, _ := strings.Cut(m.Name, ".")
+		for _, root := range l.Roots {
+			if root == m.Root {
+				continue
+			}
+			names, err := pw.Names(ctx, pw.World, root)
+			if err != nil {
+				return pyModule{}, fmt.Errorf("source root %s could not be listed at the pinned world: %v", root, err)
+			}
+			for _, n := range names {
+				if n == top || strings.HasPrefix(n, top+".") {
+					return pyModule{}, fmt.Errorf("%w: %s is %s under root %s, and root %s also holds %s, which competes for the name", errPythonModuleAmbiguous, file, m.Name, m.Root, root, path.Join(root, n))
+				}
+			}
+		}
+		return m, nil
 	}
 	names := make([]string, 0, len(found))
 	for _, m := range found {
@@ -286,14 +321,17 @@ func (pw pythonWorld) bindsModule(ctx context.Context, l pythonLayout, f string,
 		case imp.From && mod == m.Name:
 			return "from " + strings.Repeat(".", imp.Level) + imp.Module + " import " + imp.Name, true, nil
 		case imp.From && imp.Name != "*" && mod+"."+imp.Name == m.Name:
-			// `from P import n` imports the submodule n only when P does not
-			// already bind the name n; the file at the pinned world is the
-			// submodule, so what must be excluded is P binding n itself.
-			shadow, err := pw.packageMentions(ctx, m, imp.Name)
+			// `from P import n` is the submodule n only if P binds no n of
+			// its own -- by assignment, def, import, `import *`, a module
+			// __getattr__ or anything dynamic. That is decidable without
+			// trusting any analysis only when P's __init__.py is empty:
+			// whitespace alone (R3: a W-confirmed submodule, not a possible
+			// attribute).
+			empty, err := pw.packageInitEmpty(ctx, m)
 			if err != nil {
 				return "", false, err
 			}
-			if !shadow {
+			if empty {
 				return "from " + strings.Repeat(".", imp.Level) + imp.Module + " import " + imp.Name, true, nil
 			}
 		}
@@ -301,11 +339,10 @@ func (pw pythonWorld) bindsModule(ctx context.Context, l pythonLayout, f string,
 	return "", false, nil
 }
 
-// packageMentions reports whether the __init__.py of m's parent package uses
-// name anywhere in its code. Any use may bind it -- an assignment, a def, an
-// import under that name -- and then `from P import name` is that binding,
-// not necessarily the submodule. Conservative: a mention refuses the form.
-func (pw pythonWorld) packageMentions(ctx context.Context, m pyModule, name string) (bool, error) {
+// packageInitEmpty reports whether the __init__.py of m's parent package is
+// empty at the pinned world: no byte but ASCII whitespace. Comments are not
+// admitted -- a coding declaration can change how the rest decodes.
+func (pw pythonWorld) packageInitEmpty(ctx context.Context, m pyModule) (bool, error) {
 	dir := path.Dir(m.File)
 	if path.Base(m.File) == "__init__.py" {
 		dir = path.Dir(dir)
@@ -314,18 +351,7 @@ func (pw pythonWorld) packageMentions(ctx context.Context, m pyModule, name stri
 	if err != nil {
 		return false, fmt.Errorf("%s/__init__.py could not be read at the pinned world: %v", dir, err)
 	}
-	lines, err := pythonLogicalLines(string(src))
-	if err != nil {
-		return false, err
-	}
-	for _, line := range lines {
-		for _, t := range pythonTokens(line) {
-			if t == name {
-				return true, nil
-			}
-		}
-	}
-	return false, nil
+	return strings.Trim(string(src), " \t\n\r\f") == "", nil
 }
 
 func parentModule(m string) string {

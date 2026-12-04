@@ -431,6 +431,32 @@ func (r Repo) EntryKindAt(ctx context.Context, rev, path string) (string, error)
 	return k, nil
 }
 
+// NamesAt lists the names of the entries the tree of rev holds directly in
+// dir ("." is the root tree): bare names, every kind. dir must be a tree at
+// rev; anything else, and every failure, is an error.
+func (r Repo) NamesAt(ctx context.Context, rev, dir string) ([]string, error) {
+	treeish := rev
+	if dir != "." {
+		if err := r.checkObjectRead(ctx, rev, dir); err != nil {
+			return nil, err
+		}
+		treeish = rev + ":" + dir
+	} else if err := r.checkObjectRead(ctx, rev, "x"); err != nil {
+		return nil, err
+	}
+	out, err := r.readObject(ctx, "ls-tree", "-z", "--name-only", treeish)
+	if err != nil {
+		return nil, err
+	}
+	names := splitZ(string(out))
+	for _, n := range names {
+		if n == "" || strings.Contains(n, "/") {
+			return nil, fmt.Errorf("git ls-tree %s: unexpected entry name %q", treeish, n)
+		}
+	}
+	return names, nil
+}
+
 // entryListed reads an ls-tree -z listing for path: no record is absence,
 // exactly one record for exactly path is presence, anything else is an error.
 func entryListed(out []byte, path string) (bool, error) {

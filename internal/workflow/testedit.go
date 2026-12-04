@@ -247,7 +247,7 @@ func (e *Engine) pythonParser() pythonParser {
 // pythonWorld is the Python predicates' view of one pinned world, read
 // through trusted git in the canonical repository.
 func (e *Engine) pythonWorld(world string) pythonWorld {
-	return pythonWorld{World: world, Read: gitShowAt(e.Repo.Root), Kind: gitEntryKindAt(e.Repo.Root), Parser: e.pythonParser()}
+	return pythonWorld{World: world, Read: gitShowAt(e.Repo.Root), Kind: gitEntryKindAt(e.Repo.Root), Names: gitNamesAt(e.Repo.Root), Parser: e.pythonParser()}
 }
 
 // pythonTestEditGrants applies the Python form of EXISTING_TEST_EDIT_ADMISSIBLE

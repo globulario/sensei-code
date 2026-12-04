@@ -104,7 +104,7 @@ func TestReplayB2ExistingPytestEdits(t *testing.T) {
 			map[string][]string{"tools/labs/bridge/profile_metrics.py": {"hypothetical"}}, false},
 	} {
 		world := c.world
-		pw := pythonWorld{World: world, Read: gitShowAt(repo.Root), Kind: gitEntryKindAt(repo.Root), Parser: p}
+		pw := pythonWorld{World: world, Read: gitShowAt(repo.Root), Kind: gitEntryKindAt(repo.Root), Names: gitNamesAt(repo.Root), Parser: p}
 		grants, reasons := pythonTestEditGrants(context.Background(), pw, c.plan, authoredEvidence{World: world, ByFile: c.governed})
 		for _, g := range grants {
 			t.Logf("%s: GRANT %s covering %s module=%s root=%s form=%q", c.name, g.Path, g.Covering, g.Python.Module.Name, g.Python.Module.Root, g.Python.ImportForm)
