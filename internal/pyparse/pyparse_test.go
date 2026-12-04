@@ -128,6 +128,11 @@ func TestPyprojectRoots(t *testing.T) {
 		"package-dir per package":   {toml: "[tool.setuptools.package-dir]\nfoo = \"lib/foo\"\n", bad: true},
 		"root leaves repository":    {toml: "[tool.pytest.ini_options]\npythonpath = [\"../other\"]\n", bad: true},
 		"absolute root":             {toml: "[tool.pytest.ini_options]\npythonpath = [\"/usr/lib\"]\n", bad: true},
+		"filesystem root":           {toml: "[tool.pytest.ini_options]\npythonpath = [\"/\"]\n", bad: true},
+		"double-slash root":         {toml: "[tool.pytest.ini_options]\npythonpath = [\"//\"]\n", bad: true},
+		"drive root":                {toml: "[tool.pytest.ini_options]\npythonpath = [\"C:/src\"]\n", bad: true},
+		"empty root":                {toml: "[tool.pytest.ini_options]\npythonpath = [\"\"]\n", bad: true},
+		"dot-slash root":            {toml: "[tool.pytest.ini_options]\npythonpath = [\"./\"]\n", roots: []string{"."}},
 		"non-string root":           {toml: "[tool.pytest.ini_options]\npythonpath = [1]\n", bad: true},
 		"where not a list":          {toml: "[tool.setuptools.packages.find]\nwhere = \"src\"\n", bad: true},
 		// Review round 1, finding 4: a layout declared by rules not read here

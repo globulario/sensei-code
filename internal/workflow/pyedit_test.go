@@ -402,3 +402,52 @@ func TestFromAnEmptyPackageImportsTheSubmodule(t *testing.T) {
 		t.Fatalf("grants %+v reasons %v", grants, reasons)
 	}
 }
+
+// Codex P1 on #312: a Python grant must pass the PLAN-ADMISSION path, not only
+// grant generation and candidate inspection. reconcileTestEditDeclarations and
+// restoration both validate recorded grants through matchTestEditGrants, which
+// once demanded a Go package of every grant.
+func TestAPythonGrantPassesPlanAdmission(t *testing.T) {
+	p := approvedTestParser(t)
+	grants, reasons := pythonTestEditGrants(context.Background(), fbWorld().python(p), fbPlan, fbAuthored())
+	if len(grants) != 1 {
+		t.Fatalf("setup: %v %v", grants, reasons)
+	}
+	a := teAttemptAt(t, "python admission", teWorld)
+	rec := testEditRecord{PlanAttemptID: a.ID, World: teWorld, Grants: grants}
+	declared := []TestEditDeclaration{{Path: "tests/unit/test_mask.py", Operation: testEditOperationEdit,
+		Imports: []string{"facebuilder.mask.fit:align", "pytest"}}}
+	if err := reconcileTestEditDeclarations(declared, fbPlan, a, rec); err != nil {
+		t.Fatalf("a valid Python grant was refused at plan admission: %v", err)
+	}
+	if err := projectTestEditRefusals(declared, grants); err != nil {
+		t.Fatalf("a declaration inside the grant was refused early: %v", err)
+	}
+	// The early door still refuses what the late check would.
+	novel := []TestEditDeclaration{{Path: "tests/unit/test_mask.py", Operation: testEditOperationEdit, Imports: []string{"subprocess"}}}
+	if err := projectTestEditRefusals(novel, grants); err == nil {
+		t.Fatal("a declared novel import was admitted")
+	}
+	// The worker is told the Python envelope, not the Go one.
+	if r := renderTestEditGrants(grants); !strings.Contains(r, rolePythonRegressionTestEdit) || strings.Contains(r, "package:") {
+		t.Fatalf("worker rendering:\n%s", r)
+	}
+	// A grant of the wrong language for its file is malformed, both ways.
+	for name, mutate := range map[string]func(*testEditGrant){
+		"python file without python provenance": func(g *testEditGrant) { g.Python = nil },
+		"python file with a go package":         func(g *testEditGrant) { g.Facts.Package = "mask" },
+		"python provenance with another role":   func(g *testEditGrant) { c := *g.Python; c.Role = roleGoRegressionTestEdit; g.Python = &c },
+		"python provenance without a module":    func(g *testEditGrant) { c := *g.Python; c.Module.Name = ""; g.Python = &c },
+		"go file with python provenance": func(g *testEditGrant) {
+			g.Path = "pkg/a_test.go"
+			g.Facts.Package = "pkg"
+		},
+	} {
+		g := grants[0]
+		mutate(&g)
+		plan := append([]string{g.Path}, fbPlan...)
+		if err := matchTestEditGrants(plan, []testEditGrant{g}, teWorld); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}

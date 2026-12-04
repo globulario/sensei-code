@@ -333,6 +333,11 @@ func stringList(v any) ([]string, error) {
 // absolute path, no "..", no backslash, nothing a clean would rewrite but a
 // trailing slash or a leading "./".
 func canonicalRoot(s string) (string, error) {
+	// Judged as written before any normalization: "/" must not become "."
+	// by losing its slash (Codex P2), nor "C:/x" pass as relative.
+	if s == "" || strings.HasPrefix(s, "/") || strings.Contains(s, ":") {
+		return "", fmt.Errorf("pyproject.toml: source root %q is not a plain repository-relative directory", s)
+	}
 	t := strings.TrimSuffix(strings.TrimPrefix(s, "./"), "/")
 	if t == "" {
 		t = "."

@@ -1130,8 +1130,19 @@ func matchTestEditGrants(planned []string, grants []testEditGrant, world string)
 			return fmt.Errorf("the recorded test-edit authorization holds two grants for %s", f)
 		}
 		seen[f] = true
-		if strings.TrimSpace(g.World) != strings.TrimSpace(world) || strings.TrimSpace(g.Covering) == "" || strings.TrimSpace(g.BaseHash) == "" || g.Facts.Imports == nil || g.Facts.Package == "" {
+		if strings.TrimSpace(g.World) != strings.TrimSpace(world) || strings.TrimSpace(g.Covering) == "" || strings.TrimSpace(g.BaseHash) == "" || g.Facts.Imports == nil {
 			return fmt.Errorf("the recorded grant for %s is not bound to world %s with a covering subject, base hash and facts", f, shortWorldID(world))
+		}
+		// The facts are the grant's language's: a pytest file holds a Python
+		// grant (module provenance, no Go package), every other test a Go one
+		// (a package, no Python provenance). A grant of the other language
+		// is malformed, not merely unusual.
+		if classifyArtifact(f) == classTestPython {
+			if g.Python == nil || g.Python.Role != rolePythonRegressionTestEdit || strings.TrimSpace(g.Python.Module.Name) == "" || g.Facts.Package != "" {
+				return fmt.Errorf("the recorded grant for %s is not a %s grant with its module provenance", f, rolePythonRegressionTestEdit)
+			}
+		} else if g.Python != nil || g.Facts.Package == "" {
+			return fmt.Errorf("the recorded grant for %s is not a %s grant with its package", f, roleGoRegressionTestEdit)
 		}
 	}
 	return nil
@@ -1151,6 +1162,13 @@ func renderTestEditGrants(grants []testEditGrant) string {
 			imports = append(imports, imp)
 		}
 		sort.Strings(imports)
+		if g.Python != nil {
+			fmt.Fprintf(&b, "- EDIT %s (existing pytest regression test, role %s)\n", g.Path, g.Python.Role)
+			fmt.Fprintf(&b, "    beside covered subject: %s (module %s, imported as `%s`)\n", g.Covering, g.Python.Module.Name, g.Python.ImportForm)
+			fmt.Fprintf(&b, "    ALLOWED IMPORTS (exactly what it imports at the pinned world; no novel import; keys are module or module:name): %s\n", strings.Join(imports, ", "))
+			fmt.Fprintf(&b, "    it must still parse and compile; edit in place only: do not create, delete, or rename it\n")
+			continue
+		}
 		fmt.Fprintf(&b, "- EDIT %s (existing regression test, role %s)\n", g.Path, roleGoRegressionTestEdit)
 		fmt.Fprintf(&b, "    beside covered subject: %s\n", g.Covering)
 		fmt.Fprintf(&b, "    package: %s (may not change); build constraints: %s (may not change)\n", g.Facts.Package, constraintsOrNone(strings.Join(g.Facts.Constraints, "; ")))
