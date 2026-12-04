@@ -494,7 +494,7 @@ func invoke(ctx context.Context, exe, mode string, input []byte) (report, error)
 	}
 	// Resource ceilings where the platform has them (RULING-386 §16): the
 	// program applies them before reading input and says so, or no answer.
-	if runtime.GOOS != "windows" && !limitsInForce(rep.Limits) {
+	if !limitsInForce(rep.Limits, requiredLimits(runtime.GOOS)) {
 		return report{}, fmt.Errorf("python parser %s: resource limits were not applied (%v)", exe, rep.Limits)
 	}
 	return rep, nil
@@ -570,21 +570,38 @@ func (b *boundedBuffer) Write(p []byte) (int, error) {
 	return b.Buffer.Write(p)
 }
 
-// limitsInForce reports whether the program read back both ceilings as
-// finite and no higher than asked: CPU seconds and address-space bytes.
-func limitsInForce(limits []string) bool {
-	want := map[string]int64{"RLIMIT_CPU": 30, "RLIMIT_AS": 2 << 30}
-	if len(limits) != len(want) {
-		return false
+// requiredLimits are the ceilings an answer must show in force on goos: both
+// on Linux; CPU time on other POSIX systems, where an address-space limit is
+// not reliably settable (macOS); none on Windows, which has no rlimits.
+func requiredLimits(goos string) map[string]int64 {
+	switch goos {
+	case "windows":
+		return map[string]int64{}
+	case "linux":
+		return map[string]int64{"RLIMIT_CPU": 30, "RLIMIT_AS": 2 << 30}
 	}
+	return map[string]int64{"RLIMIT_CPU": 30}
+}
+
+// limitsInForce reports whether every required ceiling was read back finite
+// and no higher than asked, and nothing unknown or repeated was reported. An
+// optional ceiling that was applied must be in bounds too.
+func limitsInForce(limits []string, required map[string]int64) bool {
+	known := map[string]int64{"RLIMIT_CPU": 30, "RLIMIT_AS": 2 << 30}
+	seen := map[string]bool{}
 	for _, l := range limits {
 		name, v, ok := strings.Cut(l, "=")
 		n, err := strconv.ParseInt(v, 10, 64)
-		ceiling, known := want[name]
-		if !ok || err != nil || !known || n <= 0 || n > ceiling {
+		ceiling, isKnown := known[name]
+		if !ok || err != nil || !isKnown || seen[name] || n <= 0 || n > ceiling {
 			return false
 		}
-		delete(want, name)
+		seen[name] = true
 	}
-	return len(want) == 0
+	for name := range required {
+		if !seen[name] {
+			return false
+		}
+	}
+	return true
 }

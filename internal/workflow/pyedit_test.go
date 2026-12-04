@@ -194,6 +194,14 @@ func TestPythonTestEditGrantNegativeControls(t *testing.T) {
 		"competing module file in another root": {edit: func(w memWorld) {
 			w["tests/facebuilder.py"] = "align = None\n"
 		}, why: "competes for the name"},
+		// Review round 2: in the same directory, a package or an extension
+		// module of the same name is what `import ...fit` loads.
+		"package beside the module": {edit: func(w memWorld) {
+			w["src/facebuilder/mask/fit/__init__.py"] = ""
+		}, why: "competes for the name"},
+		"extension module beside the module": {edit: func(w memWorld) {
+			w["src/facebuilder/mask/fit.cpython-312-x86_64-linux-gnu.so"] = "\x7fELF"
+		}, why: "competes for the name"},
 		// Review round 1, finding 4.
 		"no pyproject.toml": {edit: func(w memWorld) {
 			delete(w, "pyproject.toml")

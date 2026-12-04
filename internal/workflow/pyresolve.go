@@ -231,6 +231,23 @@ func (pw pythonWorld) moduleOf(ctx context.Context, l pythonLayout, file string)
 		// sys.path holding anything of that name, so another root holding
 		// one competes, whatever its kind (R2: no competing identity).
 		m := found[0]
+		// Nor is it yet the file the name loads: beside <name>.py, a
+		// package directory <name>/ or an extension module <name>.<tag>.so
+		// is found first, so any other <name> or <name>.* entry in the same
+		// directory competes (review round 2). A package's __init__.py wins
+		// over a sibling module, so it has no such competitor.
+		if base := path.Base(m.File); base != "__init__.py" {
+			stem := strings.TrimSuffix(base, ".py")
+			names, err := pw.Names(ctx, pw.World, path.Dir(m.File))
+			if err != nil {
+				return pyModule{}, fmt.Errorf("%s could not be listed at the pinned world: %v", path.Dir(m.File), err)
+			}
+			for _, n := range names {
+				if n != base && (n == stem || strings.HasPrefix(n, stem+".")) {
+					return pyModule{}, fmt.Errorf("%w: %s is %s, and %s beside it competes for the name", errPythonModuleAmbiguous, file, m.Name, path.Join(path.Dir(m.File), n))
+				}
+			}
+		}
 		top, _, _ := strings.Cut(m.Name, ".")
 		for _, root := range l.Roots {
 			if root == m.Root {

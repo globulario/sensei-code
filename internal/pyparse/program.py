@@ -118,7 +118,10 @@ def main():
             which = getattr(resource, name)
             _, hard = resource.getrlimit(which)
             value = want if hard == resource.RLIM_INFINITY else min(want, hard)
-            resource.setrlimit(which, (value, value))
+            try:
+                resource.setrlimit(which, (value, value))
+            except (ValueError, OSError):
+                continue  # not supported here; the caller decides
             # Reported as read back, so the caller sees the limit in force.
             limits.append("%s=%d" % (name, resource.getrlimit(which)[1]))
     # The identity is what was loaded BEFORE any input was read.

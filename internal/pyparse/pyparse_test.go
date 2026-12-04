@@ -200,8 +200,15 @@ func TestEveryAnswerRunsUnderResourceLimits(t *testing.T) {
 	}
 	for _, bad := range [][]string{nil, {"RLIMIT_CPU=30"}, {"RLIMIT_CPU=-1", "RLIMIT_AS=2147483648"},
 		{"RLIMIT_CPU=30", "RLIMIT_AS=4294967296"}, {"RLIMIT_CPU=30", "RLIMIT_CPU=30"}, {"RLIMIT_CPU=30", "RLIMIT_NOFILE=8"}} {
-		if limitsInForce(bad) {
+		if limitsInForce(bad, requiredLimits("linux")) {
 			t.Errorf("%v accepted as in force", bad)
 		}
+	}
+	// Elsewhere on POSIX the CPU ceiling is required; on Windows none is.
+	if !limitsInForce([]string{"RLIMIT_CPU=30"}, requiredLimits("darwin")) || limitsInForce(nil, requiredLimits("darwin")) {
+		t.Error("darwin requirement")
+	}
+	if !limitsInForce(nil, requiredLimits("windows")) || limitsInForce([]string{"RLIMIT_AS=4294967296"}, requiredLimits("windows")) {
+		t.Error("windows requirement")
 	}
 }
