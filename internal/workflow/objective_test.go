@@ -11,6 +11,7 @@ package workflow
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // The consolidation plan, as it actually arrived.
@@ -338,10 +339,24 @@ func objectiveRun(t *testing.T, root, taskID, objective string, how Provenance) 
 	e, _ := objectiveEngine(t, root, roles)
 	events, cancel := e.Bus.Subscribe(4096)
 	defer cancel()
-	go e.run(t.Context(), taskID, objective, how)
+	// run publishes its ending from inside execute, BEFORE its deferred
+	// endInvocation ends the invocation and releases its lease (issue #305). A
+	// caller resuming on that event alone races the still-live invocation and
+	// is refused with ErrTaskInvocationLive. run returning is the lifecycle
+	// boundary: every deferred step of the invocation's end has completed.
+	returned := make(chan struct{})
+	go func() {
+		defer close(returned)
+		e.run(t.Context(), taskID, objective, how)
+	}()
 	seen := settleResume(t, events)
 	if last := string(seen[len(seen)-1].Kind); last != "workflow.blocked_external" {
 		t.Fatalf("the first run did not stop planned with its implementer blocked (%s): %v", last, kinds(seen))
+	}
+	select {
+	case <-returned:
+	case <-time.After(15 * time.Second):
+		t.Fatal("the first run published its ending but its invocation never ended")
 	}
 	select {
 	case spec := <-roles.bindings:

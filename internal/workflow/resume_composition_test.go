@@ -151,10 +151,16 @@ func TestAResumeThatFailsEarlyDoesNotDenyTheCandidateOnDisk(t *testing.T) {
 // has already cancelled takes no record lock, so its resume is a pre-binding
 // refusal and not a stop of the task. Sensei here is a process that never
 // answers, so the invocation is still starting it when the caller stops it.
-// The stop is given once the resumed mode is published, so no governed append
-// is waiting when it arrives: a cancelled wait halts its invocation
+// The stop is given once the resumed status is published, so no governed
+// append is waiting when it arrives: a cancelled wait halts its invocation
 // (TestB2a1R193W5CallerCancellationReachesAProductionRecordLockWait), and
 // what this test asks about is the stop of a run, not of an append.
+//
+// Not once the mode is published (issue #305): the status record follows the
+// mode, and a stop that landed while that append waited for the session
+// record lock halted the invocation, which then -- correctly -- recorded no
+// ending at all. The status is the last append before the invocation waits
+// on Sensei; a published event has already been appended.
 func TestAResumeStoppedByItsCallerIsNotAFailure(t *testing.T) {
 	e, events, task, holder := rootedResumeHarness(t, true)
 	e.Config.Sensei.Command, e.Config.Sensei.Args = "sleep", []string{"30"}
@@ -162,7 +168,7 @@ func TestAResumeStoppedByItsCallerIsNotAFailure(t *testing.T) {
 	defer cancel()
 	e.Resume(ctx, task)
 	var seen []event.Event
-	for deadline := time.After(15 * time.Second); !contains(seen, event.ModeSelected); {
+	for deadline := time.After(15 * time.Second); !contains(seen, event.ModeSelected) || !contains(seen, event.Status); {
 		select {
 		case ev := <-events:
 			seen = append(seen, ev)
