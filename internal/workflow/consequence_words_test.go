@@ -926,6 +926,9 @@ func TestInProductionSourceIsNotAnEnvironment(t *testing.T) {
 		{ConsequenceUnacceptable, "enable the flag in production and watch the dashboards"},
 		{ConsequenceUnacceptable, "roll it out in production servers"},
 		{ConsequenceUnacceptable, "test it in production clusters"},
+		{ConsequenceUnacceptable, "run the new binary in production Go containers"},
+		{ConsequenceUnacceptable, "execute the cleanup script in production Python containers"},
+		{ConsequenceUnacceptable, "restart it in production Go"},
 		{ConsequenceUnacceptable, "fix the logic in production, then redeploy"},
 	} {
 		a := Action{Stage: StageCandidateEdit, Files: []string{"internal/workflow/consequence.go"}, DeclaredSteps: []string{c.step}}

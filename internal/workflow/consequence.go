@@ -680,9 +680,15 @@ func (c clause) asserted(at, end int) bool {
 // purpose; any other word -- "servers", "clusters", "databases", a verb, a
 // conjunction -- leaves the occurrence asserted.
 var productionSourceNouns = []string{
-	"code", "source", "sources", "file", "files", "go", "python",
+	"code", "source", "sources", "file", "files",
 	"mutation", "mutations", "logic",
 }
+
+// productionSourceLanguages may stand between "production" and its source
+// noun: "in production Go files". A language is a modifier and never the
+// head, so it proves nothing by itself: "in production Go containers" and
+// "in production Python services" stay asserted.
+var productionSourceLanguages = []string{"go", "python"}
 
 // productionSourceModifier reports an "in production" whose "production" is an
 // adjective on the source being edited, not the environment the plan acts in.
@@ -696,7 +702,8 @@ var productionSourceNouns = []string{
 // binary in production" and "enable the flag in production".
 //
 // The evidence is about this occurrence alone: the word directly after
-// "production" is a productionSourceNouns word and belongs to no outward
+// "production" -- or after one productionSourceLanguages word there -- is a
+// productionSourceNouns word, and none of them belongs to an outward
 // operation. "in production" at the clause's end, or followed by any other
 // word, stays asserted.
 func (c clause) productionSourceModifier(at, end, last int) bool {
@@ -704,6 +711,9 @@ func (c clause) productionSourceModifier(at, end, last int) bool {
 		return false
 	}
 	next := last + 1
+	if next < len(c.words) && !c.inOp[next] && listed(productionSourceLanguages, c.words[next].text) {
+		next++
+	}
 	return next < len(c.words) && !c.inOp[next] && listed(productionSourceNouns, c.words[next].text)
 }
 
