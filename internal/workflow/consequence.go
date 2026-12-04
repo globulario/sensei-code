@@ -672,7 +672,39 @@ func (c clause) asserted(at, end int) bool {
 	if first < 0 {
 		return true
 	}
-	return !c.negatedPredicate(first) && !c.negativeSubject(first) && !c.frontedNegativeAdverbial(first) && !c.postposed(first, last) && !c.mentioned(at, end)
+	return !c.negatedPredicate(first) && !c.negativeSubject(first) && !c.frontedNegativeAdverbial(first) && !c.postposed(first, last) && !c.mentioned(at, end) && !c.productionSourceModifier(at, end, last)
+}
+
+// productionSourceNouns name the SOURCE an "in production" occurrence can
+// modify: "in production code", "in production mutation inspection". Closed on
+// purpose; any other word -- "servers", "clusters", "databases", a verb, a
+// conjunction -- leaves the occurrence asserted.
+var productionSourceNouns = []string{
+	"code", "source", "sources", "file", "files", "go", "python",
+	"mutation", "mutations", "logic",
+}
+
+// productionSourceModifier reports an "in production" whose "production" is an
+// adjective on the source being edited, not the environment the plan acts in.
+//
+// Three governed runs on 2026-10-18 (task-1792305485568663637,
+// task-1792318200891515131, task-1792360042481434241), each planning an edit
+// inside internal/workflow, wrote "apply the shared classifier in production
+// mutation inspection". "in production" was the only outward match, and each
+// was parked at a human-authority question about a deployment nobody proposed.
+// The phrase stays in outwardPhrases: it is the only match for "run the new
+// binary in production" and "enable the flag in production".
+//
+// The evidence is about this occurrence alone: the word directly after
+// "production" is a productionSourceNouns word and belongs to no outward
+// operation. "in production" at the clause's end, or followed by any other
+// word, stays asserted.
+func (c clause) productionSourceModifier(at, end, last int) bool {
+	if c.text[at:end] != "in production" || c.words[last].end != end {
+		return false
+	}
+	next := last + 1
+	return next < len(c.words) && !c.inOp[next] && listed(productionSourceNouns, c.words[next].text)
 }
 
 // mentioned reports a quoted operation that the clause explicitly characterizes
