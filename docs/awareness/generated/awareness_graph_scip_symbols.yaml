@@ -23927,6 +23927,12 @@ code_symbols:
     file: internal/gitx/git.go
     symbol: ownerScan
     kind: type
+  - id: internal/gitx/git.go:ownerURLCredentialHelperKey
+    namespace: structural.scip
+    language: go
+    file: internal/gitx/git.go
+    symbol: ownerURLCredentialHelperKey
+    kind: function
   - id: internal/gitx/git.go:pinnedExcludes~type
     namespace: structural.scip
     language: go
@@ -49673,6 +49679,12 @@ code_symbols:
     file: internal/workflow/authority.go
     symbol: gapDocumentGovernanceUnestablished
     kind: const
+  - id: internal/workflow/authority.go:gapPythonTestGovernanceUnestablished
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/authority.go
+    symbol: gapPythonTestGovernanceUnestablished
+    kind: const
   - id: internal/workflow/authority.go:gapSettlement~type
     namespace: structural.scip
     language: go
@@ -49774,6 +49786,18 @@ code_symbols:
     language: go
     file: internal/workflow/authority.go
     symbol: prospectiveSurfaceRemedy
+    kind: function
+  - id: internal/workflow/authority.go:pythonCreateRemedy
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/authority.go
+    symbol: pythonCreateRemedy
+    kind: function
+  - id: internal/workflow/authority.go:pythonTestGovernanceGap
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/authority.go
+    symbol: pythonTestGovernanceGap
     kind: function
   - id: internal/workflow/authority.go:regionArtifactGap
     namespace: structural.scip
@@ -52235,6 +52259,12 @@ code_symbols:
     file: internal/workflow/consequence.go
     symbol: Action.probeSet
     kind: method
+  - id: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence.go
+    symbol: Action.pythonTestArtifacts
+    kind: method
   - id: internal/workflow/consequence.go:Action.settledByProspective
     namespace: structural.scip
     language: go
@@ -52487,11 +52517,23 @@ code_symbols:
     file: internal/workflow/consequence.go
     symbol: classProductionGo
     kind: const
+  - id: internal/workflow/consequence.go:classProductionPython
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence.go
+    symbol: classProductionPython
+    kind: const
   - id: internal/workflow/consequence.go:classTestGo
     namespace: structural.scip
     language: go
     file: internal/workflow/consequence.go
     symbol: classTestGo
+    kind: const
+  - id: internal/workflow/consequence.go:classTestPython
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence.go
+    symbol: classTestPython
     kind: const
   - id: internal/workflow/consequence.go:classUnsupported
     namespace: structural.scip
@@ -52588,6 +52630,12 @@ code_symbols:
     language: go
     file: internal/workflow/consequence.go
     symbol: clause.predicateMaterial
+    kind: method
+  - id: internal/workflow/consequence.go:clause.productionSourceModifier
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence.go
+    symbol: clause.productionSourceModifier
     kind: method
   - id: internal/workflow/consequence.go:clause.span
     namespace: structural.scip
@@ -52709,6 +52757,18 @@ code_symbols:
     file: internal/workflow/consequence.go
     symbol: effectSite
     kind: type
+  - id: internal/workflow/consequence.go:isProductionArtifact
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence.go
+    symbol: isProductionArtifact
+    kind: function
+  - id: internal/workflow/consequence.go:isTestArtifact
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence.go
+    symbol: isTestArtifact
+    kind: function
   - id: internal/workflow/consequence.go:isWordByte
     namespace: structural.scip
     language: go
@@ -52768,6 +52828,18 @@ code_symbols:
     language: go
     file: internal/workflow/consequence.go
     symbol: permissionVerbs
+    kind: var
+  - id: internal/workflow/consequence.go:productionSourceLanguages
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence.go
+    symbol: productionSourceLanguages
+    kind: var
+  - id: internal/workflow/consequence.go:productionSourceNouns
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence.go
+    symbol: productionSourceNouns
     kind: var
   - id: internal/workflow/consequence.go:pronouns
     namespace: structural.scip
@@ -53003,6 +53075,12 @@ code_symbols:
     file: internal/workflow/consequence_words_test.go
     symbol: TestASubjectIsAnythingTheClassifierDoesNotKnow
     kind: function
+  - id: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/consequence_words_test.go
+    symbol: TestInProductionSourceIsNotAnEnvironment
+    kind: function
   - id: internal/workflow/consequence_words_test.go:TestNegationParityAndCoordinatedPredicates
     namespace: structural.scip
     language: go
@@ -53177,17 +53255,35 @@ code_symbols:
     file: internal/workflow/document_evidence_test.go
     symbol: TestOrdinaryDocumentationIsNeitherCoveredNorPromoted
     kind: function
+  - id: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/document_evidence_test.go
+    symbol: TestProductionPythonIsProbedAndPytestIsNot
+    kind: function
   - id: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsDocumentEvidence
     namespace: structural.scip
     language: go
     file: internal/workflow/document_evidence_test.go
     symbol: TestThePerFileProbeRecordsDocumentEvidence
     kind: function
+  - id: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/document_evidence_test.go
+    symbol: TestThePerFileProbeRecordsProductionPythonEvidence
+    kind: function
   - id: internal/workflow/document_evidence_test.go:TestTheProbeSetCoversProductionAndDocumentsOnly
     namespace: structural.scip
     language: go
     file: internal/workflow/document_evidence_test.go
     symbol: TestTheProbeSetCoversProductionAndDocumentsOnly
+    kind: function
+  - id: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/document_evidence_test.go
+    symbol: TestUnsupportedPythonArtifactsFailClosed
     kind: function
   - id: internal/workflow/document_evidence_test.go:docAction
     namespace: structural.scip
@@ -59800,6 +59896,12 @@ code_symbols:
     language: go
     file: internal/workflow/execservice_test.go
     symbol: TestN3NoServiceStartsWithoutABinding
+    kind: function
+  - id: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/execservice_test.go
+    symbol: TestN3PythonEditsFollowTheSharedClassifier
     kind: function
   - id: internal/workflow/execservice_test.go:TestN3TheCandidateDigestFollowsNoLinkAndSkipsOnlyGit
     namespace: structural.scip
@@ -70979,6 +71081,12 @@ code_symbols:
     file: internal/workflow/testedit_test.go
     symbol: TestAnUndecidableEffectIsAdmittedEarlyAndRefusedLate
     kind: function
+  - id: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/testedit_test.go
+    symbol: TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    kind: function
   - id: internal/workflow/testedit_test.go:TestDF23AQuotedExistingTestPathIsEnumeratedFromTheCapture
     namespace: structural.scip
     language: go
@@ -72065,6 +72173,12 @@ code_symbols:
     file: internal/workflow/typed_evidence_test.go
     symbol: TestAMixedPlanUsesTwoEvidenceClasses
     kind: function
+  - id: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/typed_evidence_test.go
+    symbol: TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    kind: function
   - id: internal/workflow/typed_evidence_test.go:TestATestSuffixDoesNotCreateAnExemptArtifact
     namespace: structural.scip
     language: go
@@ -72100,6 +72214,18 @@ code_symbols:
     language: go
     file: internal/workflow/typed_evidence_test.go
     symbol: TestProductionSourceStillRequiresSourceCoverage
+    kind: function
+  - id: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/typed_evidence_test.go
+    symbol: TestPythonArtifactsAreClassifiedByBaseName
+    kind: function
+  - id: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/typed_evidence_test.go
+    symbol: TestThePythonTestGovernanceGapCarriesItsOwnRemedy
     kind: function
   - id: internal/workflow/typed_evidence_test.go:TestTheTestGovernanceGapIsDisposedWithItsOwnScopeAndRemedy
     namespace: structural.scip
@@ -72239,6 +72365,12 @@ code_symbols:
     file: internal/workflow/unexamined_test.go
     symbol: TestAProbePublishedInsufficientIsUnexamined
     kind: function
+  - id: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/unexamined_test.go
+    symbol: TestAProductionPythonFileIsSettledOnlyByExamination
+    kind: function
   - id: internal/workflow/unexamined_test.go:TestARegionWithoutGraphIdentityBindsNoProbe
     namespace: structural.scip
     language: go
@@ -72250,6 +72382,12 @@ code_symbols:
     language: go
     file: internal/workflow/unexamined_test.go
     symbol: TestAggregateCountsMustDescribeTheRequestedPlan
+    kind: function
+  - id: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    namespace: structural.scip
+    language: go
+    file: internal/workflow/unexamined_test.go
+    symbol: TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
     kind: function
   - id: internal/workflow/unexamined_test.go:TestAnAuthorisedConsequenceDoesNotAdmitAnUnexaminedFile
     namespace: structural.scip

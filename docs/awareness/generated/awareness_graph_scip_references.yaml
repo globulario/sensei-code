@@ -4950,11 +4950,11 @@ code_references:
     to_name: Join
     file: cmd/sensei-code/auditrepair.go
   - from: cmd/sensei-code/auditrepair.go:runAuditRepair
-    to_id: internal/session/store.go:New
+    to_id: internal/workflow/engine.go:New
     to_name: New
     file: cmd/sensei-code/auditrepair.go
   - from: cmd/sensei-code/auditrepair.go:runAuditRepair
-    to_id: internal/workflow/engine.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: cmd/sensei-code/auditrepair.go
   - from: cmd/sensei-code/auditrepair.go:runAuditRepair
@@ -6357,11 +6357,11 @@ code_references:
     to_name: Bus.Subscribe
     file: cmd/sensei-code/control.go
   - from: cmd/sensei-code/control.go:runControlSurface
-    to_id: internal/ghwebhook/config.go:Config~type
+    to_id: internal/config/config.go:Config~type
     to_name: Config
     file: cmd/sensei-code/control.go
   - from: cmd/sensei-code/control.go:runControlSurface
-    to_id: internal/config/config.go:Config~type
+    to_id: internal/ghwebhook/config.go:Config~type
     to_name: Config
     file: cmd/sensei-code/control.go
   - from: cmd/sensei-code/control.go:runControlSurface
@@ -6454,15 +6454,15 @@ code_references:
     to_name: ModeSelected
     file: cmd/sensei-code/control.go
   - from: cmd/sensei-code/control.go:runControlSurface
+    to_id: internal/session/store.go:New
+    to_name: New
+    file: cmd/sensei-code/control.go
+  - from: cmd/sensei-code/control.go:runControlSurface
     to_id: internal/workflow/engine.go:New
     to_name: New
     file: cmd/sensei-code/control.go
   - from: cmd/sensei-code/control.go:runControlSurface
     to_id: internal/control/server.go:New
-    to_name: New
-    file: cmd/sensei-code/control.go
-  - from: cmd/sensei-code/control.go:runControlSurface
-    to_id: internal/session/store.go:New
     to_name: New
     file: cmd/sensei-code/control.go
   - from: cmd/sensei-code/control.go:runControlSurface
@@ -8412,11 +8412,11 @@ code_references:
     to_name: Load
     file: cmd/sensei-code/main.go
   - from: cmd/sensei-code/main.go:main
-    to_id: internal/tui/model.go:New
+    to_id: internal/workflow/engine.go:New
     to_name: New
     file: cmd/sensei-code/main.go
   - from: cmd/sensei-code/main.go:main
-    to_id: internal/workflow/engine.go:New
+    to_id: internal/tui/model.go:New
     to_name: New
     file: cmd/sensei-code/main.go
   - from: cmd/sensei-code/main.go:main
@@ -14962,11 +14962,11 @@ code_references:
     to_name: Interrupted.TaskID
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a1InteractiveStartupResumesUnderAFreshBoundSession
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a1InteractiveStartupResumesUnderAFreshBoundSession
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a1InteractiveStartupResumesUnderAFreshBoundSession
@@ -15676,11 +15676,11 @@ code_references:
     to_name: Interrupted.AwaitingAuthority
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2A2W1CLIResumeDoesNotConsumeAnUnrelatedSameTaskRecord
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2A2W1CLIResumeDoesNotConsumeAnUnrelatedSameTaskRecord
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2A2W1CLIResumeDoesNotConsumeAnUnrelatedSameTaskRecord
@@ -15782,11 +15782,11 @@ code_references:
     to_name: FindActive
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2C1W1QuarantinedTaskIsNeverReportedAbsent
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2C1W1QuarantinedTaskIsNeverReportedAbsent
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2C1W1QuarantinedTaskIsNeverReportedAbsent
@@ -16086,11 +16086,11 @@ code_references:
     to_name: MkdirAll
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2R220W5AFailedConversationLoadIsATypedRefusal
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2R220W5AFailedConversationLoadIsATypedRefusal
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: cmd/sensei-code/resume_test.go
   - from: cmd/sensei-code/resume_test.go:TestB2a2R220W5AFailedConversationLoadIsATypedRefusal
@@ -19603,11 +19603,11 @@ code_references:
     to_name: ID
     file: cmd/sensei-code/run.go
   - from: cmd/sensei-code/run.go:runHeadless
-    to_id: internal/session/store.go:New
+    to_id: internal/workflow/engine.go:New
     to_name: New
     file: cmd/sensei-code/run.go
   - from: cmd/sensei-code/run.go:runHeadless
-    to_id: internal/workflow/engine.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: cmd/sensei-code/run.go
   - from: cmd/sensei-code/run.go:runHeadless
@@ -21807,11 +21807,11 @@ code_references:
     to_name: testing
     file: cmd/sensei-code/webhook_test.go
   - from: cmd/sensei-code/webhook_test.go:TestTheMCPAndWebhookSurfacesAreSeparate
-    to_id: internal/ghwebhook/server.go:Endpoint
+    to_id: internal/control/server.go:Endpoint
     to_name: Endpoint
     file: cmd/sensei-code/webhook_test.go
   - from: cmd/sensei-code/webhook_test.go:TestTheMCPAndWebhookSurfacesAreSeparate
-    to_id: internal/control/server.go:Endpoint
+    to_id: internal/ghwebhook/server.go:Endpoint
     to_name: Endpoint
     file: cmd/sensei-code/webhook_test.go
   - from: cmd/sensei-code/webhook_test.go:TestTheMCPAndWebhookSurfacesAreSeparate
@@ -37312,10 +37312,10 @@ code_references:
     to_name: Client.http
     file: internal/behavioral/behavioral.go
   - from: internal/behavioral/behavioral.go:New
-    to_id: internal/behavioral/behavioral.go:Config~type
     to_name: Config
     file: internal/behavioral/behavioral.go
   - from: internal/behavioral/behavioral.go:New
+    to_id: internal/behavioral/behavioral.go:Config~type
     to_name: Config
     file: internal/behavioral/behavioral.go
   - from: internal/behavioral/behavioral.go:New
@@ -46243,11 +46243,11 @@ code_references:
     to_name: Mint
     file: internal/control/control_test.go
   - from: internal/control/control_test.go:TestAServerWithoutACredentialOrWorkspaceRefusesToExist
-    to_id: internal/workflow/engine.go:New
+    to_id: internal/control/server.go:New
     to_name: New
     file: internal/control/control_test.go
   - from: internal/control/control_test.go:TestAServerWithoutACredentialOrWorkspaceRefusesToExist
-    to_id: internal/control/server.go:New
+    to_id: internal/workflow/engine.go:New
     to_name: New
     file: internal/control/control_test.go
   - from: internal/control/control_test.go:TestAServerWithoutACredentialOrWorkspaceRefusesToExist
@@ -47915,11 +47915,11 @@ code_references:
     to_name: Minute
     file: internal/control/control_test.go
   - from: internal/control/control_test.go:newHarness
-    to_id: internal/session/store.go:New
+    to_id: internal/control/server.go:New
     to_name: New
     file: internal/control/control_test.go
   - from: internal/control/control_test.go:newHarness
-    to_id: internal/control/server.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/control/control_test.go
   - from: internal/control/control_test.go:newHarness
@@ -54020,10 +54020,10 @@ code_references:
     to_name: Server
     file: internal/control/server.go
   - from: internal/control/server.go:Server.Listen
+    to_id: internal/control/server.go:Server.Handler
     to_name: Server.Handler
     file: internal/control/server.go
   - from: internal/control/server.go:Server.Listen
-    to_id: internal/control/server.go:Server.Handler
     to_name: Server.Handler
     file: internal/control/server.go
   - from: internal/control/server.go:Server.Listen
@@ -65884,10 +65884,10 @@ code_references:
     to_name: Issue.Number
     file: internal/ghbridge/architecture_runner.go
   - from: internal/ghbridge/architecture_runner.go:ArchitectureRunner.Run
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/ghbridge/architecture_runner.go
   - from: internal/ghbridge/architecture_runner.go:ArchitectureRunner.Run
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/ghbridge/architecture_runner.go
   - from: internal/ghbridge/architecture_runner.go:ArchitectureRunner.Run
@@ -104104,10 +104104,10 @@ code_references:
     to_name: Issue.Number
     file: internal/ghbridge/runner.go
   - from: internal/ghbridge/runner.go:Runner.Run
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/ghbridge/runner.go
   - from: internal/ghbridge/runner.go:Runner.Run
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/ghbridge/runner.go
   - from: internal/ghbridge/runner.go:Runner.Run
@@ -105004,10 +105004,10 @@ code_references:
     to_name: Event
     file: internal/ghbridge/runner.go
   - from: internal/ghbridge/runner.go:Runner.storedReviewFor
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/ghbridge/runner.go
   - from: internal/ghbridge/runner.go:Runner.storedReviewFor
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/ghbridge/runner.go
   - from: internal/ghbridge/runner.go:Runner.storedReviewFor
@@ -109969,10 +109969,10 @@ code_references:
     to_name: Second
     file: internal/ghwebhook/server.go
   - from: internal/ghwebhook/server.go:Server.Listen
+    to_id: internal/ghwebhook/server.go:Server~type
     to_name: Server
     file: internal/ghwebhook/server.go
   - from: internal/ghwebhook/server.go:Server.Listen
-    to_id: internal/ghwebhook/server.go:Server~type
     to_name: Server
     file: internal/ghwebhook/server.go
   - from: internal/ghwebhook/server.go:Server.Listen
@@ -115700,8 +115700,30 @@ code_references:
     to_name: ownerScan.repo
     file: internal/gitx/git.go
   - from: internal/gitx/git.go:ownerScan.admit
+    to_id: internal/gitx/git.go:ownerURLCredentialHelperKey
+    to_name: ownerURLCredentialHelperKey
+    file: internal/gitx/git.go
+  - from: internal/gitx/git.go:ownerScan.admit
     to_id: internal/gitx/git.go:refuseProfile
     to_name: refuseProfile
+    file: internal/gitx/git.go
+  - from: internal/gitx/git.go:ownerURLCredentialHelperKey
+    to_name: Contains
+    file: internal/gitx/git.go
+  - from: internal/gitx/git.go:ownerURLCredentialHelperKey
+    to_name: HasPrefix
+    file: internal/gitx/git.go
+  - from: internal/gitx/git.go:ownerURLCredentialHelperKey
+    to_name: HasSuffix
+    file: internal/gitx/git.go
+  - from: internal/gitx/git.go:ownerURLCredentialHelperKey
+    to_name: TrimPrefix
+    file: internal/gitx/git.go
+  - from: internal/gitx/git.go:ownerURLCredentialHelperKey
+    to_name: TrimSuffix
+    file: internal/gitx/git.go
+  - from: internal/gitx/git.go:ownerURLCredentialHelperKey
+    to_name: strings
     file: internal/gitx/git.go
   - from: internal/gitx/git.go:readCommondir
     to_name: Clean
@@ -128532,10 +128554,10 @@ code_references:
     to_name: testing
     file: internal/processx/env_test.go
   - from: internal/processx/env_test.go:TestEnvironWithNothingToUnsetIsTheProcessEnvironment
+    to_id: internal/processx/runner.go:Environ
     to_name: Environ
     file: internal/processx/env_test.go
   - from: internal/processx/env_test.go:TestEnvironWithNothingToUnsetIsTheProcessEnvironment
-    to_id: internal/processx/runner.go:Environ
     to_name: Environ
     file: internal/processx/env_test.go
   - from: internal/processx/env_test.go:TestEnvironWithNothingToUnsetIsTheProcessEnvironment
@@ -175442,11 +175464,11 @@ code_references:
     to_name: Is
     file: internal/session/session_lineage_test.go
   - from: internal/session/session_lineage_test.go:TestB2a1RF1EveryTaskAppendRequiresTheWriteCapability
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/session/session_lineage_test.go
   - from: internal/session/session_lineage_test.go:TestB2a1RF1EveryTaskAppendRequiresTheWriteCapability
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/session/session_lineage_test.go
   - from: internal/session/session_lineage_test.go:TestB2a1RF1EveryTaskAppendRequiresTheWriteCapability
@@ -181597,11 +181619,11 @@ code_references:
     to_name: testing
     file: internal/session/session_lineage_test.go
   - from: internal/session/session_lineage_test.go:tornStore
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/session/session_lineage_test.go
   - from: internal/session/session_lineage_test.go:tornStore
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/session/session_lineage_test.go
   - from: internal/session/session_lineage_test.go:tornStore
@@ -195208,11 +195230,11 @@ code_references:
     to_name: Model.resumable
     file: internal/tui/clipboard_test.go
   - from: internal/tui/clipboard_test.go:TestB2a2R220W6TUIResumeHonoursTheCanonicalRefusal
-    to_id: internal/event/event.go:New
+    to_id: internal/tui/model.go:New
     to_name: New
     file: internal/tui/clipboard_test.go
   - from: internal/tui/clipboard_test.go:TestB2a2R220W6TUIResumeHonoursTheCanonicalRefusal
-    to_id: internal/tui/model.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/tui/clipboard_test.go
   - from: internal/tui/clipboard_test.go:TestB2a2R220W6TUIResumeHonoursTheCanonicalRefusal
@@ -195309,11 +195331,11 @@ code_references:
     to_name: Model.resumable
     file: internal/tui/clipboard_test.go
   - from: internal/tui/clipboard_test.go:TestB2a2R238X2bTUIResumeEligibilityIsDecidedByLineageMembersAlone
-    to_id: internal/event/event.go:New
+    to_id: internal/tui/model.go:New
     to_name: New
     file: internal/tui/clipboard_test.go
   - from: internal/tui/clipboard_test.go:TestB2a2R238X2bTUIResumeEligibilityIsDecidedByLineageMembersAlone
-    to_id: internal/tui/model.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/tui/clipboard_test.go
   - from: internal/tui/clipboard_test.go:TestB2a2R238X2bTUIResumeEligibilityIsDecidedByLineageMembersAlone
@@ -196089,10 +196111,10 @@ code_references:
     to_name: ModeSelected
     file: internal/tui/model.go
   - from: internal/tui/model.go:Model.Update
+    to_id: internal/tui/model.go:Model~type
     to_name: Model
     file: internal/tui/model.go
   - from: internal/tui/model.go:Model.Update
-    to_id: internal/tui/model.go:Model~type
     to_name: Model
     file: internal/tui/model.go
   - from: internal/tui/model.go:Model.Update
@@ -213272,6 +213294,10 @@ code_references:
     to_name: gapDocumentGovernanceUnestablished
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:Engine.disposeUnclosedGap
+    to_id: internal/workflow/authority.go:gapPythonTestGovernanceUnestablished
+    to_name: gapPythonTestGovernanceUnestablished
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:Engine.disposeUnclosedGap
     to_id: internal/workflow/authority.go:gapTestGovernanceUnestablished
     to_name: gapTestGovernanceUnestablished
     file: internal/workflow/authority.go
@@ -213901,6 +213927,10 @@ code_references:
     to_name: gapDocumentGovernanceUnestablished
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:closureOwnerFor
+    to_id: internal/workflow/authority.go:gapPythonTestGovernanceUnestablished
+    to_name: gapPythonTestGovernanceUnestablished
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:closureOwnerFor
     to_id: internal/workflow/authority.go:gapTestGovernanceUnestablished
     to_name: gapTestGovernanceUnestablished
     file: internal/workflow/authority.go
@@ -214323,6 +214353,14 @@ code_references:
     to_name: TrimSpace
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:disposeCoverageGap
+    to_id: internal/workflow/consequence.go:classProductionPython
+    to_name: classProductionPython
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:disposeCoverageGap
+    to_id: internal/workflow/consequence.go:classifyArtifact
+    to_name: classifyArtifact
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:disposeCoverageGap
     to_id: internal/workflow/relevance.go:derivationClosesGap
     to_name: derivationClosesGap
     file: internal/workflow/authority.go
@@ -214584,6 +214622,70 @@ code_references:
   - from: internal/workflow/authority.go:prospectiveSurfaceRemedy
     to_name: strings
     file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonCreateRemedy
+    to_name: Join
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonCreateRemedy
+    to_name: strings
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/consequence.go:Action~type
+    to_name: Action
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    to_name: Action.pythonTestArtifacts
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:BasisLacksKnowledge
+    to_name: BasisLacksKnowledge
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:GapIdentity~type
+    to_name: GapIdentity
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:GapIdentity.Kind
+    to_name: GapIdentity.Kind
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:GapIdentity.Scope
+    to_name: GapIdentity.Scope
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_name: Join
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:RouteCloseGap
+    to_name: RouteCloseGap
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:Routing~type
+    to_name: Routing
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:Routing.Basis
+    to_name: Routing.Basis
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:Routing.Condition
+    to_name: Routing.Condition
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:Routing.Gap
+    to_name: Routing.Gap
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:Routing.Route
+    to_name: Routing.Route
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_id: internal/workflow/authority.go:gapPythonTestGovernanceUnestablished
+    to_name: gapPythonTestGovernanceUnestablished
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_name: strings
+    file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:regionArtifactGap
     to_id: internal/workflow/consequence.go:Action~type
     to_name: Action
@@ -214632,6 +214734,10 @@ code_references:
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:regionArtifactGap
     to_name: path
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:regionArtifactGap
+    to_id: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_name: pythonTestGovernanceGap
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:regionArtifactGap
     to_name: strings
@@ -214795,6 +214901,14 @@ code_references:
     to_name: TrimSpace
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:remedyForCoverage
+    to_id: internal/workflow/consequence.go:classProductionPython
+    to_name: classProductionPython
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:remedyForCoverage
+    to_id: internal/workflow/consequence.go:classifyArtifact
+    to_name: classifyArtifact
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:remedyForCoverage
     to_id: internal/workflow/authority.go:isCoverageGapKind
     to_name: isCoverageGapKind
     file: internal/workflow/authority.go
@@ -214812,6 +214926,10 @@ code_references:
   - from: internal/workflow/authority.go:remedyForCoverage
     to_id: internal/workflow/authority.go:prospectiveSurfaceRemedy
     to_name: prospectiveSurfaceRemedy
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:remedyForCoverage
+    to_id: internal/workflow/authority.go:pythonCreateRemedy
+    to_name: pythonCreateRemedy
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:remedyForCoverage
     to_id: internal/workflow/authority.go:remedyForGap
@@ -214838,6 +214956,10 @@ code_references:
   - from: internal/workflow/authority.go:remedyForGap
     to_id: internal/workflow/authority.go:gapDocumentGovernanceUnestablished
     to_name: gapDocumentGovernanceUnestablished
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:remedyForGap
+    to_id: internal/workflow/authority.go:gapPythonTestGovernanceUnestablished
+    to_name: gapPythonTestGovernanceUnestablished
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:remedyForGap
     to_id: internal/workflow/authority.go:gapTestGovernanceUnestablished
@@ -215239,6 +215361,10 @@ code_references:
   - from: internal/workflow/authority.go:unexaminedCoverageGap
     to_id: internal/workflow/authority.go:gapCoverageUnexamined
     to_name: gapCoverageUnexamined
+    file: internal/workflow/authority.go
+  - from: internal/workflow/authority.go:unexaminedCoverageGap
+    to_id: internal/workflow/authority.go:pythonTestGovernanceGap
+    to_name: pythonTestGovernanceGap
     file: internal/workflow/authority.go
   - from: internal/workflow/authority.go:unexaminedCoverageGap
     to_id: internal/workflow/authority.go:renderCoverageGap
@@ -216303,11 +216429,11 @@ code_references:
     to_name: Engine.applyAnsweredCondition
     file: internal/workflow/authority_resume_identity_test.go
   - from: internal/workflow/authority_resume_identity_test.go:TestAResumedAnswerAuthorisesOnlyTheQuestionItAnswered
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/workflow/authority_resume_identity_test.go
   - from: internal/workflow/authority_resume_identity_test.go:TestAResumedAnswerAuthorisesOnlyTheQuestionItAnswered
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/authority_resume_identity_test.go
   - from: internal/workflow/authority_resume_identity_test.go:TestAResumedAnswerAuthorisesOnlyTheQuestionItAnswered
@@ -216785,8 +216911,8 @@ code_references:
     to_name: Engine.ResolveHuman
     file: internal/workflow/authority_resume_identity_test.go
   - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
-    to_id: internal/workflow/engine.go:Engine.Resume
-    to_name: Engine.Resume
+    to_id: internal/workflow/engine.go:Engine.ResumeTask
+    to_name: Engine.ResumeTask
     file: internal/workflow/authority_resume_identity_test.go
   - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
     to_id: internal/workflow/engine.go:Engine.Runners
@@ -216885,6 +217011,22 @@ code_references:
     to_name: Repo.Root
     file: internal/workflow/authority_resume_identity_test.go
   - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
+    to_id: internal/workflow/engine.go:ResumeAttempt.Binding
+    to_name: ResumeAttempt.Binding
+    file: internal/workflow/authority_resume_identity_test.go
+  - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
+    to_id: internal/workflow/engine.go:ResumeAttempt.Ended
+    to_name: ResumeAttempt.Ended
+    file: internal/workflow/authority_resume_identity_test.go
+  - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
+    to_id: internal/workflow/engine.go:ResumeAttempt.TaskID
+    to_name: ResumeAttempt.TaskID
+    file: internal/workflow/authority_resume_identity_test.go
+  - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
+    to_id: internal/workflow/engine.go:ResumeBinding.Refusal
+    to_name: ResumeBinding.Refusal
+    file: internal/workflow/authority_resume_identity_test.go
+  - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
     to_id: internal/workflow/mode.go:ResumedGoverned
     to_name: ResumedGoverned
     file: internal/workflow/authority_resume_identity_test.go
@@ -216948,6 +217090,12 @@ code_references:
   - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
     to_id: internal/workflow/authority_resume_identity_test.go:architectCapture.specs
     to_name: architectCapture.specs
+    file: internal/workflow/authority_resume_identity_test.go
+  - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
+    to_name: common.Cleanup
+    file: internal/workflow/authority_resume_identity_test.go
+  - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
+    to_name: common.Error
     file: internal/workflow/authority_resume_identity_test.go
   - from: internal/workflow/authority_resume_identity_test.go:TestAnAnsweredAuthorityQuestionResumesTheArchitectWithTheRecordedObjective
     to_name: common.Fatal
@@ -237411,12 +237559,12 @@ code_references:
     to_name: TrimSpace
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:Action.architecturalFiles
-    to_id: internal/workflow/consequence.go:classProductionGo
-    to_name: classProductionGo
-    file: internal/workflow/consequence.go
-  - from: internal/workflow/consequence.go:Action.architecturalFiles
     to_id: internal/workflow/consequence.go:classifyArtifact
     to_name: classifyArtifact
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.architecturalFiles
+    to_id: internal/workflow/consequence.go:isProductionArtifact
+    to_name: isProductionArtifact
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:Action.architecturalFiles
     to_name: path
@@ -237473,6 +237621,10 @@ code_references:
     to_name: classProductionGo
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:Action.probeSet
+    to_id: internal/workflow/consequence.go:classProductionPython
+    to_name: classProductionPython
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.probeSet
     to_id: internal/workflow/consequence.go:classifyArtifact
     to_name: classifyArtifact
     file: internal/workflow/consequence.go
@@ -237480,6 +237632,34 @@ code_references:
     to_name: path
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:Action.probeSet
+    to_name: strings
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    to_id: internal/workflow/consequence.go:Action~type
+    to_name: Action
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    to_id: internal/workflow/consequence.go:Action.Files
+    to_name: Action.Files
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    to_name: Clean
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    to_name: TrimSpace
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    to_id: internal/workflow/consequence.go:classTestPython
+    to_name: classTestPython
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    to_id: internal/workflow/consequence.go:classifyArtifact
+    to_name: classifyArtifact
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.pythonTestArtifacts
+    to_name: path
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:Action.pythonTestArtifacts
     to_name: strings
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:Action.settledByProspective
@@ -237829,7 +238009,13 @@ code_references:
     to_name: strings
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:classifyArtifact
+    to_name: Base
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:classifyArtifact
     to_name: Clean
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:classifyArtifact
+    to_name: HasPrefix
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:classifyArtifact
     to_name: HasSuffix
@@ -237850,8 +238036,16 @@ code_references:
     to_name: classProductionGo
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:classifyArtifact
+    to_id: internal/workflow/consequence.go:classProductionPython
+    to_name: classProductionPython
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:classifyArtifact
     to_id: internal/workflow/consequence.go:classTestGo
     to_name: classTestGo
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:classifyArtifact
+    to_id: internal/workflow/consequence.go:classTestPython
+    to_name: classTestPython
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:classifyArtifact
     to_id: internal/workflow/consequence.go:classUnsupported
@@ -237886,6 +238080,10 @@ code_references:
   - from: internal/workflow/consequence.go:clause.asserted
     to_id: internal/workflow/consequence.go:clause.postposed
     to_name: clause.postposed
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.asserted
+    to_id: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_name: clause.productionSourceModifier
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:clause.asserted
     to_id: internal/workflow/consequence.go:clause.span
@@ -238341,6 +238539,42 @@ code_references:
     to_id: internal/workflow/consequence.go:word.text
     to_name: word.text
     file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:clause~type
+    to_name: clause
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:clause.inOp
+    to_name: clause.inOp
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:clause.text
+    to_name: clause.text
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:clause.words
+    to_name: clause.words
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:listed
+    to_name: listed
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:productionSourceLanguages
+    to_name: productionSourceLanguages
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:productionSourceNouns
+    to_name: productionSourceNouns
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:word.end
+    to_name: word.end
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:clause.productionSourceModifier
+    to_id: internal/workflow/consequence.go:word.text
+    to_name: word.text
+    file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:clause.span
     to_id: internal/workflow/consequence.go:clause~type
     to_name: clause
@@ -238453,6 +238687,30 @@ code_references:
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:declaredOutwardActionsWithEffects
     to_name: strings
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:isProductionArtifact
+    to_id: internal/workflow/consequence.go:artifactClass~type
+    to_name: artifactClass
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:isProductionArtifact
+    to_id: internal/workflow/consequence.go:classProductionGo
+    to_name: classProductionGo
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:isProductionArtifact
+    to_id: internal/workflow/consequence.go:classProductionPython
+    to_name: classProductionPython
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:isTestArtifact
+    to_id: internal/workflow/consequence.go:artifactClass~type
+    to_name: artifactClass
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:isTestArtifact
+    to_id: internal/workflow/consequence.go:classTestGo
+    to_name: classTestGo
+    file: internal/workflow/consequence.go
+  - from: internal/workflow/consequence.go:isTestArtifact
+    to_id: internal/workflow/consequence.go:classTestPython
+    to_name: classTestPython
     file: internal/workflow/consequence.go
   - from: internal/workflow/consequence.go:negatingVerb
     to_name: HasPrefix
@@ -239618,6 +239876,59 @@ code_references:
     to_name: common.Errorf
     file: internal/workflow/consequence_words_test.go
   - from: internal/workflow/consequence_words_test.go:TestASubjectIsAnythingTheClassifierDoesNotKnow
+    to_name: testing
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:Action~type
+    to_name: Action
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:Action.DeclaredSteps
+    to_name: Action.DeclaredSteps
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:Action.Files
+    to_name: Action.Files
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:Action.Stage
+    to_name: Action.Stage
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:AssessConsequences
+    to_name: AssessConsequences
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:ConsequenceAssessment.Effects
+    to_name: ConsequenceAssessment.Effects
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:ConsequenceAssessment.Result
+    to_name: ConsequenceAssessment.Result
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:ConsequenceBounded
+    to_name: ConsequenceBounded
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:ConsequenceResult~type
+    to_name: ConsequenceResult
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:ConsequenceUnacceptable
+    to_name: ConsequenceUnacceptable
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_id: internal/workflow/consequence.go:StageCandidateEdit
+    to_name: StageCandidateEdit
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_name: T
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
+    to_name: common.Errorf
+    file: internal/workflow/consequence_words_test.go
+  - from: internal/workflow/consequence_words_test.go:TestInProductionSourceIsNotAnEnvironment
     to_name: testing
     file: internal/workflow/consequence_words_test.go
   - from: internal/workflow/consequence_words_test.go:TestNegationParityAndCoordinatedPredicates
@@ -241099,6 +241410,33 @@ code_references:
   - from: internal/workflow/document_evidence_test.go:TestOrdinaryDocumentationIsNeitherCoveredNorPromoted
     to_name: testing
     file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    to_id: internal/workflow/consequence.go:Action.architecturalFiles
+    to_name: Action.architecturalFiles
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    to_id: internal/workflow/consequence.go:Action.probeSet
+    to_name: Action.probeSet
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    to_name: Join
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    to_name: T
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    to_name: common.Errorf
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    to_id: internal/workflow/document_evidence_test.go:docAction
+    to_name: docAction
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    to_name: strings
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestProductionPythonIsProbedAndPytestIsNot
+    to_name: testing
+    file: internal/workflow/document_evidence_test.go
   - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsDocumentEvidence
     to_id: internal/sensei/contracts.go:Coverage~type
     to_name: Coverage
@@ -241185,6 +241523,101 @@ code_references:
     to_id: internal/workflow/engine.go:unexaminedFiles
     to_name: unexaminedFiles
     file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/workflow/consequence.go:Action.probeSet
+    to_name: Action.probeSet
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:Coverage~type
+    to_name: Coverage
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:Coverage.DirectAnchorCount
+    to_name: Coverage.DirectAnchorCount
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:Coverage.FileCount
+    to_name: Coverage.FileCount
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:Coverage.IndexedFileCount
+    to_name: Coverage.IndexedFileCount
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:Coverage.Sufficient
+    to_name: Coverage.Sufficient
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:Invariant~type
+    to_name: Invariant
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:Invariant.ID
+    to_name: Invariant.ID
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:PreflightDecision~type
+    to_name: PreflightDecision
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:PreflightDecision.Authority
+    to_name: PreflightDecision.Authority
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:PreflightDecision.Coverage
+    to_name: PreflightDecision.Coverage
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:PreflightDecision.DirectInvariants
+    to_name: PreflightDecision.DirectInvariants
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:PreflightDecision.Status
+    to_name: PreflightDecision.Status
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/sensei/contracts.go:PreflightOK
+    to_name: PreflightOK
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/workflow/consequence.go:StageCandidateEdit
+    to_name: StageCandidateEdit
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_name: T
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_name: common.Errorf
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_name: common.Fatalf
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/workflow/document_evidence_test.go:docAction
+    to_name: docAction
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/workflow/engine.go:examinedOf
+    to_name: examinedOf
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_name: github.com/globulario/sensei-code/internal/sensei
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/workflow/unexamined_test.go:identifiedAuthority
+    to_name: identifiedAuthority
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/workflow/authority_test.go:scopedPreflight
+    to_name: scopedPreflight
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_name: testing
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestThePerFileProbeRecordsProductionPythonEvidence
+    to_id: internal/workflow/engine.go:unexaminedFiles
+    to_name: unexaminedFiles
+    file: internal/workflow/document_evidence_test.go
   - from: internal/workflow/document_evidence_test.go:TestTheProbeSetCoversProductionAndDocumentsOnly
     to_id: internal/workflow/consequence.go:Action.probeSet
     to_name: Action.probeSet
@@ -241210,6 +241643,47 @@ code_references:
     file: internal/workflow/document_evidence_test.go
   - from: internal/workflow/document_evidence_test.go:TestTheProbeSetCoversProductionAndDocumentsOnly
     to_name: testing
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_id: internal/workflow/consequence.go:Action.probeSet
+    to_name: Action.probeSet
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_id: internal/workflow/authority.go:GapIdentity.Kind
+    to_name: GapIdentity.Kind
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_id: internal/workflow/authority.go:GapIdentity.Scope
+    to_name: GapIdentity.Scope
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_id: internal/workflow/authority.go:Routing.Gap
+    to_name: Routing.Gap
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_name: T
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_id: internal/workflow/blindspot.go:blindSpotReading~type
+    to_name: blindSpotReading
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_name: common.Errorf
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_id: internal/workflow/document_evidence_test.go:docAction
+    to_name: docAction
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_id: internal/workflow/authority.go:gapUnsupportedArtifact
+    to_name: gapUnsupportedArtifact
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_name: testing
+    file: internal/workflow/document_evidence_test.go
+  - from: internal/workflow/document_evidence_test.go:TestUnsupportedPythonArtifactsFailClosed
+    to_id: internal/workflow/authority.go:unexaminedCoverageGap
+    to_name: unexaminedCoverageGap
     file: internal/workflow/document_evidence_test.go
   - from: internal/workflow/document_evidence_test.go:docAction
     to_id: internal/workflow/consequence.go:Action~type
@@ -244858,10 +245332,10 @@ code_references:
     to_name: Is
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.askArchitect
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.askArchitect
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.askArchitect
@@ -246642,11 +247116,11 @@ code_references:
     to_name: Errorf
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.boundedRun
-    to_id: internal/validation/evidence.go:Evidence~type
+    to_id: internal/candidate/disposition.go:Evidence~type
     to_name: Evidence
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.boundedRun
-    to_id: internal/candidate/disposition.go:Evidence~type
+    to_id: internal/validation/evidence.go:Evidence~type
     to_name: Evidence
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.boundedRun
@@ -248863,10 +249337,10 @@ code_references:
     to_name: Load
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.execute
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.execute
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.execute
@@ -249772,10 +250246,10 @@ code_references:
     to_name: ModeInspect
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.implement
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.implement
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.implement
@@ -254257,11 +254731,11 @@ code_references:
     to_name: Is
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.reportOutcome
-    to_id: internal/event/event.go:New
+    to_id: internal/behavioral/behavioral.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.reportOutcome
-    to_id: internal/behavioral/behavioral.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.reportOutcome
@@ -254724,10 +255198,10 @@ code_references:
     to_name: Engine.resolveRunner
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.resolveArchitectureIn
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.resolveArchitectureIn
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.resolveArchitectureIn
@@ -257748,14 +258222,14 @@ code_references:
     to_name: ModeInspect
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.runCandidate
+    to_name: New
+    file: internal/workflow/engine.go
+  - from: internal/workflow/engine.go:Engine.runCandidate
     to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.runCandidate
     to_id: internal/broker/broker.go:New
-    to_name: New
-    file: internal/workflow/engine.go
-  - from: internal/workflow/engine.go:Engine.runCandidate
     to_name: New
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:Engine.runCandidate
@@ -261049,11 +261523,11 @@ code_references:
     to_name: Evidence.AuditDetail
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:candidateEvidence
-    to_id: internal/candidate/disposition.go:Evidence.AuditVerdict
+    to_id: internal/taskstate/state.go:Evidence.AuditVerdict
     to_name: Evidence.AuditVerdict
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:candidateEvidence
-    to_id: internal/taskstate/state.go:Evidence.AuditVerdict
+    to_id: internal/candidate/disposition.go:Evidence.AuditVerdict
     to_name: Evidence.AuditVerdict
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:candidateEvidence
@@ -261069,11 +261543,11 @@ code_references:
     to_name: Evidence.ChangedPaths
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:candidateEvidence
-    to_id: internal/candidate/disposition.go:Evidence.DiffBytes
+    to_id: internal/taskstate/state.go:Evidence.DiffBytes
     to_name: Evidence.DiffBytes
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:candidateEvidence
-    to_id: internal/taskstate/state.go:Evidence.DiffBytes
+    to_id: internal/candidate/disposition.go:Evidence.DiffBytes
     to_name: Evidence.DiffBytes
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:candidateEvidence
@@ -261969,10 +262443,6 @@ code_references:
     to_name: Action.probeSet
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:examinedOf
-    to_id: internal/workflow/consequence.go:classProductionGo
-    to_name: classProductionGo
-    file: internal/workflow/engine.go
-  - from: internal/workflow/engine.go:examinedOf
     to_id: internal/workflow/consequence.go:classifyArtifact
     to_name: classifyArtifact
     file: internal/workflow/engine.go
@@ -261980,14 +262450,12 @@ code_references:
     to_id: internal/workflow/consequence.go:cleanPlannedPath
     to_name: cleanPlannedPath
     file: internal/workflow/engine.go
-  - from: internal/workflow/engine.go:existingProductionMutations
-    to_name: Base
+  - from: internal/workflow/engine.go:examinedOf
+    to_id: internal/workflow/consequence.go:isProductionArtifact
+    to_name: isProductionArtifact
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:existingProductionMutations
     to_name: Errorf
-    file: internal/workflow/engine.go
-  - from: internal/workflow/engine.go:existingProductionMutations
-    to_name: HasSuffix
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:existingProductionMutations
     to_name: Strings
@@ -262013,6 +262481,10 @@ code_references:
     to_name: candidateTestState.Paths
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:existingProductionMutations
+    to_id: internal/workflow/consequence.go:classifyArtifact
+    to_name: classifyArtifact
+    file: internal/workflow/engine.go
+  - from: internal/workflow/engine.go:existingProductionMutations
     to_id: internal/workflow/testedit.go:existsIn
     to_name: existsIn
     file: internal/workflow/engine.go
@@ -262020,7 +262492,8 @@ code_references:
     to_name: fmt
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:existingProductionMutations
-    to_name: path
+    to_id: internal/workflow/consequence.go:isProductionArtifact
+    to_name: isProductionArtifact
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:existingProductionMutations
     to_id: internal/workflow/testedit.go:renamePairs
@@ -262028,9 +262501,6 @@ code_references:
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:existingProductionMutations
     to_name: sort
-    file: internal/workflow/engine.go
-  - from: internal/workflow/engine.go:existingProductionMutations
-    to_name: strings
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:failureErr
     to_id: internal/workflow/engine.go:RecordAppendFailure~type
@@ -264762,19 +265232,19 @@ code_references:
     to_name: ToolResult
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:senseiProposer.CallTool
-    to_id: internal/sensei/mcp.go:ToolResult.IsError
-    to_name: ToolResult.IsError
-    file: internal/workflow/engine.go
-  - from: internal/workflow/engine.go:senseiProposer.CallTool
     to_id: internal/authority/resolution.go:ToolResult.IsError
     to_name: ToolResult.IsError
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:senseiProposer.CallTool
-    to_id: internal/authority/resolution.go:ToolResult.Structured
-    to_name: ToolResult.Structured
+    to_id: internal/sensei/mcp.go:ToolResult.IsError
+    to_name: ToolResult.IsError
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:senseiProposer.CallTool
     to_id: internal/sensei/mcp.go:ToolResult.Structured
+    to_name: ToolResult.Structured
+    file: internal/workflow/engine.go
+  - from: internal/workflow/engine.go:senseiProposer.CallTool
+    to_id: internal/authority/resolution.go:ToolResult.Structured
     to_name: ToolResult.Structured
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:senseiProposer.CallTool
@@ -265901,10 +266371,6 @@ code_references:
     to_name: classDocument
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:unexaminedFiles
-    to_id: internal/workflow/consequence.go:classProductionGo
-    to_name: classProductionGo
-    file: internal/workflow/engine.go
-  - from: internal/workflow/engine.go:unexaminedFiles
     to_id: internal/workflow/consequence.go:classifyArtifact
     to_name: classifyArtifact
     file: internal/workflow/engine.go
@@ -265921,6 +266387,10 @@ code_references:
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:unexaminedFiles
     to_name: github.com/globulario/sensei-code/internal/sensei
+    file: internal/workflow/engine.go
+  - from: internal/workflow/engine.go:unexaminedFiles
+    to_id: internal/workflow/consequence.go:isProductionArtifact
+    to_name: isProductionArtifact
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:unexaminedFiles
     to_id: internal/workflow/blindspot.go:readBlindSpots
@@ -266049,11 +266519,11 @@ code_references:
     to_name: Confinement.Args
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:validationConfinementOf
-    to_id: internal/config/config.go:Confinement.Command
+    to_id: internal/validation/evidence.go:Confinement.Command
     to_name: Confinement.Command
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:validationConfinementOf
-    to_id: internal/validation/evidence.go:Confinement.Command
+    to_id: internal/config/config.go:Confinement.Command
     to_name: Confinement.Command
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:validationConfinementOf
@@ -266077,11 +266547,11 @@ code_references:
     to_name: Confinement.RequireStatus
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:validationConfinementOf
-    to_id: internal/validation/evidence.go:Confinement.SHA256
+    to_id: internal/config/config.go:Confinement.SHA256
     to_name: Confinement.SHA256
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:validationConfinementOf
-    to_id: internal/config/config.go:Confinement.SHA256
+    to_id: internal/validation/evidence.go:Confinement.SHA256
     to_name: Confinement.SHA256
     file: internal/workflow/engine.go
   - from: internal/workflow/engine.go:validationConfinementOf
@@ -274537,14 +275007,15 @@ code_references:
     to_name: Engine.recordedGrants
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.admitted
-    to_name: HasSuffix
-    file: internal/workflow/execservice.go
-  - from: internal/workflow/execservice.go:execService.admitted
     to_name: TrimSpace
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.admitted
     to_id: internal/workflow/engine.go:architectureDecision.Files
     to_name: architectureDecision.Files
+    file: internal/workflow/execservice.go
+  - from: internal/workflow/execservice.go:execService.admitted
+    to_id: internal/workflow/consequence.go:classifyArtifact
+    to_name: classifyArtifact
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.admitted
     to_id: internal/workflow/execservice.go:execBinding.TaskID
@@ -274561,6 +275032,10 @@ code_references:
   - from: internal/workflow/execservice.go:execService.admitted
     to_id: internal/workflow/execservice.go:execService.e
     to_name: execService.e
+    file: internal/workflow/execservice.go
+  - from: internal/workflow/execservice.go:execService.admitted
+    to_id: internal/workflow/consequence.go:isTestArtifact
+    to_name: isTestArtifact
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.admitted
     to_name: path
@@ -275242,11 +275717,11 @@ code_references:
     to_name: Confinement
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
-    to_id: internal/config/config.go:Confinement.Args
+    to_id: internal/validation/evidence.go:Confinement.Args
     to_name: Confinement.Args
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
-    to_id: internal/validation/evidence.go:Confinement.Args
+    to_id: internal/config/config.go:Confinement.Args
     to_name: Confinement.Args
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
@@ -275258,11 +275733,11 @@ code_references:
     to_name: Confinement.Command
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
-    to_id: internal/config/config.go:Confinement.FailureExit
+    to_id: internal/validation/evidence.go:Confinement.FailureExit
     to_name: Confinement.FailureExit
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
-    to_id: internal/validation/evidence.go:Confinement.FailureExit
+    to_id: internal/config/config.go:Confinement.FailureExit
     to_name: Confinement.FailureExit
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
@@ -275339,11 +275814,11 @@ code_references:
     to_name: Mutex.Unlock
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
-    to_id: internal/broker/broker.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
-    to_id: internal/event/event.go:New
+    to_id: internal/broker/broker.go:New
     to_name: New
     file: internal/workflow/execservice.go
   - from: internal/workflow/execservice.go:execService.runCheck
@@ -277179,6 +277654,65 @@ code_references:
     file: internal/workflow/execservice_test.go
   - from: internal/workflow/execservice_test.go:TestN3NoServiceStartsWithoutABinding
     to_name: testing
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: Contains
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: Join
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: ReadFile
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: T
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: common.Fatal
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_id: internal/workflow/execservice_test.go:execRig.client
+    to_name: execRig.client
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_id: internal/workflow/execservice_test.go:execRig.work
+    to_name: execRig.work
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_id: internal/workflow/execservice_test.go:fileSHA
+    to_name: fileSHA
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_id: internal/workflow/execservice_test.go:mcpClient.ok
+    to_name: mcpClient.ok
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_id: internal/workflow/execservice_test.go:mcpClient.refused
+    to_name: mcpClient.refused
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_id: internal/workflow/execservice_test.go:newExecRig
+    to_name: newExecRig
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: os
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: path/filepath
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_id: internal/workflow/execservice.go:refuseGrant
+    to_name: refuseGrant
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: strings
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_name: testing
+    file: internal/workflow/execservice_test.go
+  - from: internal/workflow/execservice_test.go:TestN3PythonEditsFollowTheSharedClassifier
+    to_id: internal/workflow/execservice_test.go:writeFiles
+    to_name: writeFiles
     file: internal/workflow/execservice_test.go
   - from: internal/workflow/execservice_test.go:TestN3TheCandidateDigestFollowsNoLinkAndSkipsOnlyGit
     to_name: Background
@@ -282746,15 +283280,15 @@ code_references:
     to_name: Event
     file: internal/workflow/external_block_test.go
   - from: internal/workflow/external_block_test.go:architectRoster
+    to_id: internal/event/event.go:New
+    to_name: New
+    file: internal/workflow/external_block_test.go
+  - from: internal/workflow/external_block_test.go:architectRoster
     to_id: internal/workflow/engine.go:New
     to_name: New
     file: internal/workflow/external_block_test.go
   - from: internal/workflow/external_block_test.go:architectRoster
     to_id: internal/session/store.go:New
-    to_name: New
-    file: internal/workflow/external_block_test.go
-  - from: internal/workflow/external_block_test.go:architectRoster
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/external_block_test.go
   - from: internal/workflow/external_block_test.go:architectRoster
@@ -282896,11 +283430,11 @@ code_references:
     to_name: Event
     file: internal/workflow/external_block_test.go
   - from: internal/workflow/external_block_test.go:blockedEngine
-    to_id: internal/workflow/engine.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/workflow/external_block_test.go
   - from: internal/workflow/external_block_test.go:blockedEngine
-    to_id: internal/session/store.go:New
+    to_id: internal/workflow/engine.go:New
     to_name: New
     file: internal/workflow/external_block_test.go
   - from: internal/workflow/external_block_test.go:blockedEngine
@@ -298863,6 +299397,9 @@ code_references:
     to_name: roleResolver.session
     file: internal/workflow/objective_test.go
   - from: internal/workflow/objective_test.go:objectiveRun
+    to_name: After
+    file: internal/workflow/objective_test.go
+  - from: internal/workflow/objective_test.go:objectiveRun
     to_id: internal/roles/architecture.go:ArchitectureBinding.ObjectiveDigest
     to_name: ArchitectureBinding.ObjectiveDigest
     file: internal/workflow/objective_test.go
@@ -298897,6 +299434,9 @@ code_references:
   - from: internal/workflow/objective_test.go:objectiveRun
     to_id: internal/workflow/runners.go:RunnerSpec.Architecture
     to_name: RunnerSpec.Architecture
+    file: internal/workflow/objective_test.go
+  - from: internal/workflow/objective_test.go:objectiveRun
+    to_name: Second
     file: internal/workflow/objective_test.go
   - from: internal/workflow/objective_test.go:objectiveRun
     to_name: T
@@ -298967,6 +299507,9 @@ code_references:
     file: internal/workflow/objective_test.go
   - from: internal/workflow/objective_test.go:objectiveRun
     to_name: testing
+    file: internal/workflow/objective_test.go
+  - from: internal/workflow/objective_test.go:objectiveRun
+    to_name: time
     file: internal/workflow/objective_test.go
   - from: internal/workflow/objective_test.go:objectiveRun
     to_id: internal/workflow/external_block_test.go:unavailableRunner~type
@@ -302830,11 +303373,11 @@ code_references:
     to_name: Join
     file: internal/workflow/planattempt_test.go
   - from: internal/workflow/planattempt_test.go:TestB2a2R238X8aANonMemberTaskCreatedCannotEstablishTheObjective
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/workflow/planattempt_test.go
   - from: internal/workflow/planattempt_test.go:TestB2a2R238X8aANonMemberTaskCreatedCannotEstablishTheObjective
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/planattempt_test.go
   - from: internal/workflow/planattempt_test.go:TestB2a2R238X8aANonMemberTaskCreatedCannotEstablishTheObjective
@@ -306819,11 +307362,11 @@ code_references:
     to_name: Join
     file: internal/workflow/planattempt_test.go
   - from: internal/workflow/planattempt_test.go:b2a2Holder
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/planattempt_test.go
   - from: internal/workflow/planattempt_test.go:b2a2Holder
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/workflow/planattempt_test.go
   - from: internal/workflow/planattempt_test.go:b2a2Holder
@@ -323028,11 +323571,11 @@ code_references:
     to_name: PendingRefusedMaterial
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/runreceipt/receipt.go:PendingRefusedMaterial.Disposition
+    to_id: internal/workflow/engine.go:PendingRefusedMaterial.Disposition
     to_name: PendingRefusedMaterial.Disposition
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/workflow/engine.go:PendingRefusedMaterial.Disposition
+    to_id: internal/runreceipt/receipt.go:PendingRefusedMaterial.Disposition
     to_name: PendingRefusedMaterial.Disposition
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
@@ -323044,11 +323587,11 @@ code_references:
     to_name: PendingRefusedMaterial.Reason
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/workflow/engine.go:PendingRefusedMaterial.RefusalID
+    to_id: internal/runreceipt/receipt.go:PendingRefusedMaterial.RefusalID
     to_name: PendingRefusedMaterial.RefusalID
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/runreceipt/receipt.go:PendingRefusedMaterial.RefusalID
+    to_id: internal/workflow/engine.go:PendingRefusedMaterial.RefusalID
     to_name: PendingRefusedMaterial.RefusalID
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
@@ -323060,11 +323603,11 @@ code_references:
     to_name: PendingRefusedMaterial.TaskID
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/workflow/engine.go:PendingRefusedMaterial.Workspace
+    to_id: internal/runreceipt/receipt.go:PendingRefusedMaterial.Workspace
     to_name: PendingRefusedMaterial.Workspace
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/runreceipt/receipt.go:PendingRefusedMaterial.Workspace
+    to_id: internal/workflow/engine.go:PendingRefusedMaterial.Workspace
     to_name: PendingRefusedMaterial.Workspace
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
@@ -323091,11 +323634,11 @@ code_references:
     to_name: WorkspaceQuarantine
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.Baseline
+    to_id: internal/workflow/engine.go:WorkspaceQuarantine.Baseline
     to_name: WorkspaceQuarantine.Baseline
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/workflow/engine.go:WorkspaceQuarantine.Baseline
+    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.Baseline
     to_name: WorkspaceQuarantine.Baseline
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
@@ -323119,11 +323662,11 @@ code_references:
     to_name: WorkspaceQuarantine.PendingRefusedMaterial
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.Phase
+    to_id: internal/workflow/engine.go:WorkspaceQuarantine.Phase
     to_name: WorkspaceQuarantine.Phase
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/workflow/engine.go:WorkspaceQuarantine.Phase
+    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.Phase
     to_name: WorkspaceQuarantine.Phase
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
@@ -323135,11 +323678,11 @@ code_references:
     to_name: WorkspaceQuarantine.Reason
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.Recorded
+    to_id: internal/workflow/engine.go:WorkspaceQuarantine.Recorded
     to_name: WorkspaceQuarantine.Recorded
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/workflow/engine.go:WorkspaceQuarantine.Recorded
+    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.Recorded
     to_name: WorkspaceQuarantine.Recorded
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
@@ -323151,19 +323694,19 @@ code_references:
     to_name: WorkspaceQuarantine.State
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.TaskID
-    to_name: WorkspaceQuarantine.TaskID
-    file: internal/workflow/receipt.go
-  - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
     to_id: internal/workflow/engine.go:WorkspaceQuarantine.TaskID
     to_name: WorkspaceQuarantine.TaskID
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
-    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.Workspace
-    to_name: WorkspaceQuarantine.Workspace
+    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.TaskID
+    to_name: WorkspaceQuarantine.TaskID
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
     to_id: internal/workflow/engine.go:WorkspaceQuarantine.Workspace
+    to_name: WorkspaceQuarantine.Workspace
+    file: internal/workflow/receipt.go
+  - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
+    to_id: internal/runreceipt/receipt.go:WorkspaceQuarantine.Workspace
     to_name: WorkspaceQuarantine.Workspace
     file: internal/workflow/receipt.go
   - from: internal/workflow/receipt.go:Engine.noteWorkspaceQuarantine
@@ -327130,6 +327673,10 @@ code_references:
     to_name: SessionLineage.Tip
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestAResumeStoppedByItsCallerIsNotAFailure
+    to_id: internal/event/event.go:Status
+    to_name: Status
+    file: internal/workflow/resume_composition_test.go
+  - from: internal/workflow/resume_composition_test.go:TestAResumeStoppedByItsCallerIsNotAFailure
     to_id: internal/session/store.go:Store.TaskSessionLineage
     to_name: Store.TaskSessionLineage
     file: internal/workflow/resume_composition_test.go
@@ -328148,11 +328695,11 @@ code_references:
     to_name: Millisecond
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1R193W8AFailedAppendCannotRaceWithPublication
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1R193W8AFailedAppendCannotRaceWithPublication
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1R193W8AFailedAppendCannotRaceWithPublication
@@ -328648,11 +329195,11 @@ code_references:
     to_name: Join
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1R7AResumeInAnotherEngineIsRefusedWhileTheTaskIsLive
-    to_id: internal/session/store.go:New
+    to_id: internal/workflow/engine.go:New
     to_name: New
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1R7AResumeInAnotherEngineIsRefusedWhileTheTaskIsLive
-    to_id: internal/workflow/engine.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1R7AResumeInAnotherEngineIsRefusedWhileTheTaskIsLive
@@ -329346,11 +329893,11 @@ code_references:
     to_name: Kind
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1W10EmitDurableAppendsDurably
-    to_id: internal/event/event.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1W10EmitDurableAppendsDurably
-    to_id: internal/session/store.go:New
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:TestB2a1W10EmitDurableAppendsDurably
@@ -330948,11 +331495,11 @@ code_references:
     to_name: Join
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:resumeHarness
-    to_id: internal/session/store.go:New
+    to_id: internal/workflow/engine.go:New
     to_name: New
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:resumeHarness
-    to_id: internal/workflow/engine.go:New
+    to_id: internal/session/store.go:New
     to_name: New
     file: internal/workflow/resume_composition_test.go
   - from: internal/workflow/resume_composition_test.go:resumeHarness
@@ -343710,13 +344257,7 @@ code_references:
     to_name: github.com/globulario/sensei-code/internal/report
     file: internal/workflow/testedit.go
   - from: internal/workflow/testedit.go:existingTestMutations
-    to_name: Base
-    file: internal/workflow/testedit.go
-  - from: internal/workflow/testedit.go:existingTestMutations
     to_name: Errorf
-    file: internal/workflow/testedit.go
-  - from: internal/workflow/testedit.go:existingTestMutations
-    to_name: HasSuffix
     file: internal/workflow/testedit.go
   - from: internal/workflow/testedit.go:existingTestMutations
     to_name: Strings
@@ -343738,6 +344279,10 @@ code_references:
     to_name: candidateTestState.Paths
     file: internal/workflow/testedit.go
   - from: internal/workflow/testedit.go:existingTestMutations
+    to_id: internal/workflow/consequence.go:classifyArtifact
+    to_name: classifyArtifact
+    file: internal/workflow/testedit.go
+  - from: internal/workflow/testedit.go:existingTestMutations
     to_id: internal/workflow/testedit.go:existsIn
     to_name: existsIn
     file: internal/workflow/testedit.go
@@ -343745,13 +344290,11 @@ code_references:
     to_name: fmt
     file: internal/workflow/testedit.go
   - from: internal/workflow/testedit.go:existingTestMutations
-    to_name: path
+    to_id: internal/workflow/consequence.go:isTestArtifact
+    to_name: isTestArtifact
     file: internal/workflow/testedit.go
   - from: internal/workflow/testedit.go:existingTestMutations
     to_name: sort
-    file: internal/workflow/testedit.go
-  - from: internal/workflow/testedit.go:existingTestMutations
-    to_name: strings
     file: internal/workflow/testedit.go
   - from: internal/workflow/testedit.go:existsIn
     to_name: New
@@ -345963,6 +346506,67 @@ code_references:
     to_name: testEditOperationEdit
     file: internal/workflow/testedit_test.go
   - from: internal/workflow/testedit_test.go:TestAnUndecidableEffectIsAdmittedEarlyAndRefusedLate
+    to_name: testing
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_name: Contains
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_name: HasPrefix
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_name: T
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_name: common.Errorf
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_name: common.Fatalf
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:df23Candidate
+    to_name: df23Candidate
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:df23Edit
+    to_name: df23Edit
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:df23Record
+    to_name: df23Record
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:df39Attempt
+    to_name: df39Attempt
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:df39Refused
+    to_name: df39Refused
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:df39Scope
+    to_name: df39Scope
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit.go:existingTestMutations
+    to_name: existingTestMutations
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:inspectDiff
+    to_name: inspectDiff
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_name: strings
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:teDiffState
+    to_name: teDiffState
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
+    to_id: internal/workflow/testedit_test.go:teEditGrants
+    to_name: teEditGrants
+    file: internal/workflow/testedit_test.go
+  - from: internal/workflow/testedit_test.go:TestAnUnplannedPythonModuleAndAnUngrantedPytestEditAreRefused
     to_name: testing
     file: internal/workflow/testedit_test.go
   - from: internal/workflow/testedit_test.go:TestDF23AQuotedExistingTestPathIsEnumeratedFromTheCapture
@@ -354354,6 +354958,92 @@ code_references:
     to_id: internal/workflow/authority.go:unexaminedCoverageGap
     to_name: unexaminedCoverageGap
     file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/consequence.go:Action~type
+    to_name: Action
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/consequence.go:Action.Examined
+    to_name: Action.Examined
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/consequence.go:Action.Files
+    to_name: Action.Files
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/consequence.go:Action.OperationalAuthority
+    to_name: Action.OperationalAuthority
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/consequence.go:Action.Present
+    to_name: Action.Present
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/consequence.go:Action.architecturalFiles
+    to_name: Action.architecturalFiles
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:BasisLacksKnowledge
+    to_name: BasisLacksKnowledge
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_name: Contains
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:GapIdentity.Kind
+    to_name: GapIdentity.Kind
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:GapIdentity.Scope
+    to_name: GapIdentity.Scope
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:Routing.Basis
+    to_name: Routing.Basis
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:Routing.Condition
+    to_name: Routing.Condition
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:Routing.Gap
+    to_name: Routing.Gap
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_name: T
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/blindspot.go:blindSpotReading~type
+    to_name: blindSpotReading
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_name: common.Errorf
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_name: common.Fatalf
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:gapPythonTestGovernanceUnestablished
+    to_name: gapPythonTestGovernanceUnestablished
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/typed_evidence_test.go:planAction
+    to_name: planAction
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:regionArtifactGap
+    to_name: regionArtifactGap
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_name: strings
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_name: testing
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestAPlannedPytestFileOpensItsOwnTestGovernanceGap
+    to_id: internal/workflow/authority.go:unexaminedCoverageGap
+    to_name: unexaminedCoverageGap
+    file: internal/workflow/typed_evidence_test.go
   - from: internal/workflow/typed_evidence_test.go:TestATestSuffixDoesNotCreateAnExemptArtifact
     to_id: internal/workflow/authority.go:GapIdentity.Kind
     to_name: GapIdentity.Kind
@@ -354592,6 +355282,93 @@ code_references:
   - from: internal/workflow/typed_evidence_test.go:TestProductionSourceStillRequiresSourceCoverage
     to_id: internal/workflow/authority.go:unexaminedCoverageGap
     to_name: unexaminedCoverageGap
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_name: T
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_id: internal/workflow/consequence.go:artifactClass~type
+    to_name: artifactClass
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_id: internal/workflow/consequence.go:classDocument
+    to_name: classDocument
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_id: internal/workflow/consequence.go:classProductionGo
+    to_name: classProductionGo
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_id: internal/workflow/consequence.go:classProductionPython
+    to_name: classProductionPython
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_id: internal/workflow/consequence.go:classTestGo
+    to_name: classTestGo
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_id: internal/workflow/consequence.go:classTestPython
+    to_name: classTestPython
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_id: internal/workflow/consequence.go:classUnsupported
+    to_name: classUnsupported
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_id: internal/workflow/consequence.go:classifyArtifact
+    to_name: classifyArtifact
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_name: common.Errorf
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestPythonArtifactsAreClassifiedByBaseName
+    to_name: testing
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_name: Contains
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_id: internal/workflow/authority.go:GapIdentity~type
+    to_name: GapIdentity
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_id: internal/workflow/authority.go:GapIdentity.Kind
+    to_name: GapIdentity.Kind
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_id: internal/workflow/authority.go:GapIdentity.Scope
+    to_name: GapIdentity.Scope
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_name: T
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_id: internal/workflow/authority.go:closureOwnerFor
+    to_name: closureOwnerFor
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_id: internal/workflow/authority.go:closureOwnerOutOfBand
+    to_name: closureOwnerOutOfBand
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_name: common.Errorf
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_name: common.Fatal
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_id: internal/workflow/authority.go:gapPythonTestGovernanceUnestablished
+    to_name: gapPythonTestGovernanceUnestablished
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_id: internal/workflow/authority.go:remedyForGap
+    to_name: remedyForGap
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_name: strings
+    file: internal/workflow/typed_evidence_test.go
+  - from: internal/workflow/typed_evidence_test.go:TestThePythonTestGovernanceGapCarriesItsOwnRemedy
+    to_name: testing
     file: internal/workflow/typed_evidence_test.go
   - from: internal/workflow/typed_evidence_test.go:TestTheTestGovernanceGapIsDisposedWithItsOwnScopeAndRemedy
     to_name: Contains
@@ -355679,6 +356456,126 @@ code_references:
     to_id: internal/workflow/engine.go:unexaminedFiles
     to_name: unexaminedFiles
     file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action~type
+    to_name: Action
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action.Absent
+    to_name: Action.Absent
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action.DerivedCoverage
+    to_name: Action.DerivedCoverage
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action.Examined
+    to_name: Action.Examined
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action.Files
+    to_name: Action.Files
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action.Present
+    to_name: Action.Present
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action.Prospective
+    to_name: Action.Prospective
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action.Stage
+    to_name: Action.Stage
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:Action.Unexamined
+    to_name: Action.Unexamined
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:GapDisposition.Open
+    to_name: GapDisposition.Open
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:GapDisposition.Settled
+    to_name: GapDisposition.Settled
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:GapDisposition.Unresolved
+    to_name: GapDisposition.Unresolved
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:GapIdentity.Kind
+    to_name: GapIdentity.Kind
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:GapIdentity.Scope
+    to_name: GapIdentity.Scope
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/relevance.go:RequirementUnqualified
+    to_name: RequirementUnqualified
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:Routing.Gap
+    to_name: Routing.Gap
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/consequence.go:StageCandidateEdit
+    to_name: StageCandidateEdit
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_name: T
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_name: T.Run
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/blindspot.go:blindSpotReading~type
+    to_name: blindSpotReading
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_name: common.Fatalf
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:disposeCoverageGap
+    to_name: disposeCoverageGap
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:gapCoverageUnexamined
+    to_name: gapCoverageUnexamined
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/blindspot_test.go:lockAnchors
+    to_name: lockAnchors
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/prospective.go:prospectiveUnit~type
+    to_name: prospectiveUnit
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/prospective.go:prospectiveUnit.Files
+    to_name: prospectiveUnit.Files
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/prospective.go:prospectiveUnit.Valid
+    to_name: prospectiveUnit.Valid
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/prospective_test.go:sameFiles
+    to_name: sameFiles
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:settledByExamination
+    to_name: settledByExamination
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_name: testing
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAProductionPythonFileIsSettledOnlyByExamination
+    to_id: internal/workflow/authority.go:unexaminedCoverageGap
+    to_name: unexaminedCoverageGap
+    file: internal/workflow/unexamined_test.go
   - from: internal/workflow/unexamined_test.go:TestARegionWithoutGraphIdentityBindsNoProbe
     to_id: internal/sensei/contracts.go:Authority.SourceRepoCommit
     to_name: Authority.SourceRepoCommit
@@ -355785,6 +356682,80 @@ code_references:
   - from: internal/workflow/unexamined_test.go:TestAggregateCountsMustDescribeTheRequestedPlan
     to_id: internal/workflow/engine.go:unexaminedFiles
     to_name: unexaminedFiles
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/consequence.go:Action~type
+    to_name: Action
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/consequence.go:Action.Absent
+    to_name: Action.Absent
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/consequence.go:Action.Files
+    to_name: Action.Files
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/consequence.go:Action.Present
+    to_name: Action.Present
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/consequence.go:Action.Unexamined
+    to_name: Action.Unexamined
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_name: Contains
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/authority.go:GapIdentity~type
+    to_name: GapIdentity
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/authority.go:GapIdentity.Kind
+    to_name: GapIdentity.Kind
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/authority.go:GapIdentity.Scope
+    to_name: GapIdentity.Scope
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/authority.go:Routing.Gap
+    to_name: Routing.Gap
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_name: T
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/blindspot.go:blindSpotReading~type
+    to_name: blindSpotReading
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_name: common.Errorf
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_name: common.Fatalf
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/authority.go:gapCoverageUnexamined
+    to_name: gapCoverageUnexamined
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/authority.go:remedyForCoverage
+    to_name: remedyForCoverage
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/prospective_test.go:sameFiles
+    to_name: sameFiles
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_name: strings
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_name: testing
+    file: internal/workflow/unexamined_test.go
+  - from: internal/workflow/unexamined_test.go:TestAnAbsentProductionPythonFileNamesTheMissingCreateRole
+    to_id: internal/workflow/authority.go:unexaminedCoverageGap
+    to_name: unexaminedCoverageGap
     file: internal/workflow/unexamined_test.go
   - from: internal/workflow/unexamined_test.go:TestAnAuthorisedConsequenceDoesNotAdmitAnUnexaminedFile
     to_id: internal/workflow/consequence.go:Action~type
@@ -367415,10 +368386,10 @@ code_references:
     to_name: LoadLocked
     file: internal/workflow/workspace_quarantine_r374_test.go
   - from: internal/workflow/workspace_quarantine_r374_test.go:TestR374W12N3ThePreBindingRefusalSaysWhatHappened
+    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/workspace_quarantine_r374_test.go
   - from: internal/workflow/workspace_quarantine_r374_test.go:TestR374W12N3ThePreBindingRefusalSaysWhatHappened
-    to_id: internal/event/event.go:New
     to_name: New
     file: internal/workflow/workspace_quarantine_r374_test.go
   - from: internal/workflow/workspace_quarantine_r374_test.go:TestR374W12N3ThePreBindingRefusalSaysWhatHappened
