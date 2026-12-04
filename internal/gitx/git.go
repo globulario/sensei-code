@@ -803,6 +803,19 @@ func envConfigKey(key string) (string, bool) {
 // and gitx runs no network operation a helper could serve.
 var ownerInertKeys = setOf("user.name", "user.email", "init.defaultbranch", "safe.directory", "credential.helper")
 
+// ownerURLCredentialHelperKey is exactly credential.<url>.helper, the URL-scoped
+// form `gh auth setup-git` writes. It is inert for the same reason as
+// credential.helper: the trusted profile never reads the owner's configuration
+// and gitx runs no network operation a helper could serve. Only the helper key
+// is admitted; other credential.<url>.* keys stay refused.
+func ownerURLCredentialHelperKey(k string) bool {
+	if !strings.HasPrefix(k, "credential.") || !strings.HasSuffix(k, ".helper") {
+		return false
+	}
+	url := strings.TrimSuffix(strings.TrimPrefix(k, "credential."), ".helper")
+	return strings.Contains(url, "://")
+}
+
 // ownerFilterDriverKey is exactly filter.<driver>.{clean,smudge,process,required}.
 func ownerFilterDriverKey(k string) bool {
 	if !strings.HasPrefix(k, "filter.") {
@@ -834,7 +847,7 @@ type ownerScan struct {
 // admit classifies one owner key, from source, with every value it holds.
 func (o *ownerScan) admit(source, k string, vs []configValue) error {
 	switch {
-	case ownerInertKeys[k]:
+	case ownerInertKeys[k], ownerURLCredentialHelperKey(k):
 		return nil
 	case source == envSource:
 		// Command scope outranks the owner's files AND the repository's own

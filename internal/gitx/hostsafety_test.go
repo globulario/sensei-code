@@ -1731,7 +1731,8 @@ func TestOwnerConfigurationIsReadByMembership(t *testing.T) {
 		"an include":                          {gitconfig: "[include]\n\tpath = /tmp/x\n"},
 		"an includeIf":                        {gitconfig: "[includeIf \"gitdir:/\"]\n\tpath = /tmp/x\n"},
 		"an environment unknown key":          {env: map[string]string{"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "merge.tool", "GIT_CONFIG_VALUE_0": "x"}},
-		"a URL-qualified credential helper":   {gitconfig: "[credential \"https://example.invalid\"]\n\thelper = store\n"},
+		"a URL-qualified credential username": {gitconfig: "[credential \"https://example.invalid\"]\n\tusername = someone\n"},
+		"a credential helper of a bare host":  {gitconfig: "[credential \"example.invalid\"]\n\thelper = store\n"},
 		"credential.username":                 {gitconfig: "[credential]\n\tusername = someone\n"},
 		"credential.useHttpPath":              {gitconfig: "[credential]\n\tuseHttpPath = true\n"},
 		"an arbitrary safe key":               {gitconfig: "[safe]\n\tbareRepository = all\n"},
@@ -1823,12 +1824,12 @@ func TestObservedOwnerKeysNeverReachGit(t *testing.T) {
 	}
 	marker := filepath.Join(t.TempDir(), "helper-ran")
 	helper := hsProgram(t, marker)
-	with, r, wt := capture(t, "[safe]\n\tdirectory = *\n\tdirectory = /somewhere\n[credential]\n\thelper = "+helper+"\n\thelper = store\n")
+	with, r, wt := capture(t, "[safe]\n\tdirectory = *\n\tdirectory = /somewhere\n[credential]\n\thelper = "+helper+"\n\thelper = store\n[credential \"https://example.invalid\"]\n\thelper =\n\thelper = !"+helper+"\n")
 	without, _, _ := capture(t, "")
 	if with.Tree != without.Tree || with.Diff != without.Diff || strings.Join(with.Paths, "\x00") != strings.Join(without.Paths, "\x00") {
 		t.Fatalf("the observed keys changed the capture:\n%+v\n%+v", with, without)
 	}
-	hsOwner(t, "[safe]\n\tdirectory = *\n[credential]\n\thelper = "+helper+"\n", "")
+	hsOwner(t, "[safe]\n\tdirectory = *\n[credential]\n\thelper = "+helper+"\n[credential \"https://example.invalid\"]\n\thelper = !"+helper+"\n", "")
 	if _, err := r.Head(ctx); err != nil {
 		t.Fatal(err)
 	}
