@@ -903,3 +903,37 @@ func TestASubjectIsAnythingTheClassifierDoesNotKnow(t *testing.T) {
 		}
 	}
 }
+
+// "production" as an adjective on the source being edited is not the
+// environment the plan acts in.
+//
+// Observed 2026-10-18 on three governed runs (task-1792305485568663637,
+// task-1792318200891515131, task-1792360042481434241): the plan step "Apply the
+// shared classifier in production mutation inspection, test mutation
+// inspection, and execution-service admission ..." was assessed UNACCEPTABLE
+// with "the plan declares an outward action: in production", and each run was
+// parked at a human-authority question about a deployment nobody proposed.
+// The phrase must still escalate wherever production is the place acted in.
+func TestInProductionSourceIsNotAnEnvironment(t *testing.T) {
+	for _, c := range []struct {
+		want ConsequenceResult
+		step string
+	}{
+		{ConsequenceBounded, "Apply the shared classifier in production mutation inspection, test mutation inspection, and execution-service admission so unplanned production Python and ungranted pytest edits are refused at candidate time."},
+		{ConsequenceBounded, "replace the suffix checks in production code with classifyArtifact"},
+		{ConsequenceBounded, "the helper is only called in production Go files"},
+		{ConsequenceUnacceptable, "run the new binary in production"},
+		{ConsequenceUnacceptable, "enable the flag in production and watch the dashboards"},
+		{ConsequenceUnacceptable, "roll it out in production servers"},
+		{ConsequenceUnacceptable, "test it in production clusters"},
+		{ConsequenceUnacceptable, "run the new binary in production Go containers"},
+		{ConsequenceUnacceptable, "execute the cleanup script in production Python containers"},
+		{ConsequenceUnacceptable, "restart it in production Go"},
+		{ConsequenceUnacceptable, "fix the logic in production, then redeploy"},
+	} {
+		a := Action{Stage: StageCandidateEdit, Files: []string{"internal/workflow/consequence.go"}, DeclaredSteps: []string{c.step}}
+		if got := AssessConsequences(a); got.Result != c.want {
+			t.Errorf("%q: AssessConsequences = %s (%v), want %s", c.step, got.Result, got.Effects, c.want)
+		}
+	}
+}
