@@ -493,9 +493,10 @@ func TestDF35W8EveryCandidateFieldReadsOneObservation(t *testing.T) {
 // semantics hold of it: PRESENT without measured identity is INCOMPLETE and
 // names the missing identity, and UNATTEMPTED with unstated identity is not
 // incomplete about its candidate. v14 (RULING-366) moved only the outcome
-// vocabulary, so these candidate rules are v13's, unchanged, under v14.
+// vocabulary, so these candidate rules are v13's, unchanged, under v14; v15
+// (RULING-390) moved only the refusal vocabulary, so they hold under v15 too.
 func TestDF35W9TheRepairedReceiptIsStillV13(t *testing.T) {
-	const pinned = "sensei-code.governed-run-receipt/v14"
+	const pinned = "sensei-code.governed-run-receipt/v15"
 	e := &Engine{}
 	e.beginReceipt("task-1")
 	e.noteCandidateWork("task-1", "some-tree", "a-different-base-tree")

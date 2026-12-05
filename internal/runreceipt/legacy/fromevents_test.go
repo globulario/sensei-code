@@ -801,3 +801,38 @@ func TestW5BABoundPriorRefusalCompletesTheTerminal(t *testing.T) {
 		t.Errorf("malformed bound record: plan_admission_refusal = %+v, want MALFORMED naming the field and its source", p)
 	}
 }
+
+// RULING-390 C: a refusal fact embedded in a run receipt is read in the
+// language of THAT receipt's schema. A v13 or v14 receipt naming
+// no_governed_change cannot lend the class to a later terminal bound to it by
+// refusal_id; the same record from a v15 receipt can, with identity and
+// provenance preserved.
+func TestAHistoricalReceiptCannotLendANewerRefusalClass(t *testing.T) {
+	terminal := refusalPayload("refusal_class")
+	factOf := func(schema string) string {
+		ev := refusalEvent("x", map[string]string{"refusal_class": `"no_governed_change"`, "declaration": `"[{\"path\":\"a.go\",\"role\":\"x\"}]"`})
+		body := strings.TrimSuffix(strings.TrimPrefix(ev, `{"kind":"x","payload":{`), `}}`)
+		return `{"kind":"run.receipt","payload":{"receipt":{"schema":"` + schema + `","outcome":"PLAN_ADMISSION_REFUSED",` +
+			`"plan_admission_refusal":{"state":"KNOWN","source":"record",` + body + `}}}}`
+	}
+	for _, old := range []string{"sensei-code.governed-run-receipt/v13", "sensei-code.governed-run-receipt/v14"} {
+		p := FromEvents(strings.NewReader(factOf(old) + "\n" + terminal)).PlanAdmissionRefusal
+		if p == nil || p.State == runreceipt.Known || p.Class == runreceipt.PlanAdmissionNoGovernedChange {
+			t.Fatalf("%s: a historical receipt lent no_governed_change: %+v", old, p)
+		}
+		if p.State != runreceipt.Malformed || !strings.Contains(p.Detail, "in the vocabulary "+old) {
+			t.Errorf("%s: plan_admission_refusal = %+v, want MALFORMED naming the source schema's vocabulary", old, p)
+		}
+	}
+	const v15 = "sensei-code.governed-run-receipt/v15"
+	p := FromEvents(strings.NewReader(factOf(v15) + "\n" + terminal)).PlanAdmissionRefusal
+	if p == nil || p.State != runreceipt.Known || p.Class != runreceipt.PlanAdmissionNoGovernedChange ||
+		p.RefusalID != strings.Repeat("3", 64) || !strings.Contains(p.Source, "bound by refusal_id") {
+		t.Fatalf("v15: plan_admission_refusal = %+v, want KNOWN no_governed_change completed from the bound receipt", p)
+	}
+	// A record bound to a DIFFERENT refusal lends nothing, whatever its schema.
+	other := strings.Replace(factOf(v15), strings.Repeat("3", 64), strings.Repeat("4", 64), 1)
+	if p := FromEvents(strings.NewReader(other + "\n" + terminal)).PlanAdmissionRefusal; p == nil || p.State != runreceipt.Unknown {
+		t.Errorf("unbound v15 record: plan_admission_refusal = %+v, want UNKNOWN", p)
+	}
+}

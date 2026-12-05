@@ -66,7 +66,13 @@ import (
 // verified observation is a complete statement (RULING-366 §7-§10). The
 // observation may disclose refused material left pending there
 // (pending_refused_material, RULING-367 §13).
-const SchemaVersion = "sensei-code.governed-run-receipt/v14"
+//
+// v15 adds no_governed_change to the plan-admission refusal vocabulary
+// (RULING-387 Q1, RULING-390): a candidate edit whose every planned path is a
+// git-ignored output. The outcome and candidate vocabularies are v14's,
+// unchanged; a v13 or v14 receipt naming that class speaks a language its own
+// version does not define.
+const SchemaVersion = "sensei-code.governed-run-receipt/v15"
 
 // Completeness is the instrument axis: does this record contain what a record
 // of a governed run must contain?
@@ -304,6 +310,15 @@ var vocabularies = map[string][]Outcome{
 		OutcomeRestorationRefused, OutcomeBaseMovedRefused, OutcomeDirtyCanonicalRefused,
 		OutcomePlanAdmissionRefused, OutcomeWorkspaceQuarantined, OutcomeUnknown,
 	},
+	// v15 changes the plan-admission REFUSAL vocabulary only; the outcome
+	// vocabulary is v14's, unchanged.
+	"sensei-code.governed-run-receipt/v15": {
+		OutcomeAccepted, OutcomeRefused, OutcomeFailed, OutcomeUnreviewed,
+		OutcomeStopped, OutcomeDeferred, OutcomeTimedOut,
+		OutcomeReviewObligationUnmet, OutcomeBlockedExternal, OutcomeNotConverged,
+		OutcomeRestorationRefused, OutcomeBaseMovedRefused, OutcomeDirtyCanonicalRefused,
+		OutcomePlanAdmissionRefused, OutcomeWorkspaceQuarantined, OutcomeUnknown,
+	},
 }
 
 // candidateVocabularies pins the CANDIDATE vocabulary per version, for the same
@@ -348,6 +363,10 @@ var candidateVocabularies = map[string][]CandidateState{
 	},
 	// v14 changes the OUTCOME vocabulary; the candidate vocabulary is unchanged.
 	"sensei-code.governed-run-receipt/v14": {
+		CandidateNone, CandidatePresent, CandidateUnattempted, CandidateUnknown,
+	},
+	// v15 changes the REFUSAL vocabulary; the candidate vocabulary is unchanged.
+	"sensei-code.governed-run-receipt/v15": {
 		CandidateNone, CandidatePresent, CandidateUnattempted, CandidateUnknown,
 	},
 }
@@ -1071,13 +1090,40 @@ const (
 	PlanAdmissionNoGovernedChange PlanAdmissionRefusalClass = "no_governed_change"
 )
 
-// Valid reads membership by enumeration.
-func (c PlanAdmissionRefusalClass) Valid() bool {
-	switch c {
-	case PlanAdmissionProspective, PlanAdmissionTestEdit, PlanAdmissionProductionScope, PlanAdmissionNoGovernedChange:
-		return true
+// refusalVocabularies pins the plan-admission REFUSAL vocabulary per version,
+// for the reason outcomes are pinned: no_governed_change under a v14 label
+// would be a receipt speaking a language its own version does not define.
+// Versions before v13 define no plan-admission refusal at all.
+//
+//	v14 + no_governed_change   invalid
+//	v15 + no_governed_change   valid
+var refusalVocabularies = map[string][]PlanAdmissionRefusalClass{
+	"sensei-code.governed-run-receipt/v13": {PlanAdmissionProspective, PlanAdmissionTestEdit, PlanAdmissionProductionScope},
+	"sensei-code.governed-run-receipt/v14": {PlanAdmissionProspective, PlanAdmissionTestEdit, PlanAdmissionProductionScope},
+	"sensei-code.governed-run-receipt/v15": {
+		PlanAdmissionProspective, PlanAdmissionTestEdit, PlanAdmissionProductionScope, PlanAdmissionNoGovernedChange,
+	},
+}
+
+// SpeaksItsRefusalVocabulary reports whether a plan-admission refusal class
+// belongs to the vocabulary the stated schema version defines. It is the one
+// rule: the receipt's own check and the legacy adapter both ask it.
+func SpeaksItsRefusalVocabulary(schema string, c PlanAdmissionRefusalClass) error {
+	allowed, known := refusalVocabularies[schema]
+	if !known {
+		return fmt.Errorf("schema %q defines no plan-admission refusal vocabulary, so no refusal class it states can be checked", schema)
 	}
-	return false
+	for _, a := range allowed {
+		if a == c {
+			return nil
+		}
+	}
+	return fmt.Errorf("refusal_class %q is not a class that returns to the architect in the vocabulary %s defines", c, schema)
+}
+
+// Valid reads membership in the CURRENT version's refusal vocabulary.
+func (c PlanAdmissionRefusalClass) Valid() bool {
+	return SpeaksItsRefusalVocabulary(SchemaVersion, c) == nil
 }
 
 // PlanAdmissionRefusal is the observed canonical plan-admission refusal, copied
@@ -1155,8 +1201,8 @@ func (r Receipt) checkPlanAdmissionRefusal() []string {
 			bad = append(bad, fmt.Sprintf("plan_admission_refusal.%s %q is not a canonical identity (lowercase hex SHA-256)", id.name, id.v))
 		}
 	}
-	if !p.Class.Valid() {
-		bad = append(bad, fmt.Sprintf("plan_admission_refusal.refusal_class %q is not a class that returns to the architect", p.Class))
+	if err := SpeaksItsRefusalVocabulary(r.Schema, p.Class); err != nil {
+		bad = append(bad, "plan_admission_refusal."+err.Error())
 	}
 	if strings.TrimSpace(p.Declaration) == "" || !json.Valid([]byte(p.Declaration)) {
 		bad = append(bad, fmt.Sprintf("plan_admission_refusal.declaration %q is not the refused declarations as recorded JSON", p.Declaration))

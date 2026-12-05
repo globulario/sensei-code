@@ -114,9 +114,11 @@ func TestAnIgnoredOnlyPlanReturnsToTheArchitectWithNoCandidate(t *testing.T) {
 }
 
 // The same ignored-only plan proposed twice under the same world parks the
-// invocation PLAN_ADMISSION_REFUSED on that refusal, and the run receipt
-// records the refusal as a known, valid returning class (review of the split
-// head, B1: the receipt's closed class list lacked no_governed_change).
+// invocation PLAN_ADMISSION_REFUSED on that refusal, and the v15 run receipt
+// records the refusal fact as KNOWN in a valid returning class (review of the
+// split head, B1; RULING-390). It asserts the refusal fact, not every
+// dimension of the receipt's completeness: this rig's binary carries no VCS
+// stamp and its start no graph digest.
 func TestARepeatedIgnoredOnlyPlanParksWithAValidReceipt(t *testing.T) {
 	const task = "task-empty-governed-change-park"
 	ignoredOnly := `{"decision":"proceed","summary":"write outputs","plan":"plan A: write run outputs only","files":["runs/mh/points.npz","runs/mh/pass0.log"],"mode":"modify"}`
@@ -137,6 +139,7 @@ func TestARepeatedIgnoredOnlyPlanParksWithAValidReceipt(t *testing.T) {
 	}
 	var receipt struct {
 		Receipt struct {
+			Schema  string `json:"schema"`
 			Outcome string `json:"outcome"`
 			Refusal *struct {
 				State string `json:"state"`
@@ -151,6 +154,10 @@ func TestARepeatedIgnoredOnlyPlanParksWithAValidReceipt(t *testing.T) {
 			receipts++
 			_ = json.Unmarshal(ev.Payload, &receipt)
 		}
+	}
+	// The class is v15 vocabulary (RULING-390), so the receipt naming it says v15.
+	if receipt.Receipt.Schema != "sensei-code.governed-run-receipt/v15" {
+		t.Fatalf("the receipt naming no_governed_change is labelled %q, not v15", receipt.Receipt.Schema)
 	}
 	if receipts != 1 || receipt.Receipt.Outcome != "PLAN_ADMISSION_REFUSED" || receipt.Receipt.Refusal == nil ||
 		receipt.Receipt.Refusal.State != "KNOWN" || receipt.Receipt.Refusal.Class != string(refusalNoGovernedChange) {
