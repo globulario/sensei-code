@@ -1,0 +1,106 @@
+package workflow
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"testing"
+
+	"github.com/globulario/sensei-code/internal/event"
+)
+
+// EMPTY GOVERNED CHANGE (RULING-387 Q1, witnesses E1-E6).
+
+func TestTheEmptyGovernedChangeGateReadsTheGoverningSet(t *testing.T) {
+	out := []string{"runs/mh/points.npz", "runs/mh/pass0.log"}
+	edit := func(files ...string) Action {
+		return Action{Stage: StageCandidateEdit, Files: files, IgnoredOutputs: out}
+	}
+	// E1: ignored outputs only -> no candidate-edit admission, returned to the
+	// architect, the ignored-output facts named.
+	err := refuseNoGovernedChange(edit(out...))
+	var r *planAdmissionRefusal
+	if !errors.As(err, &r) || r.class != refusalNoGovernedChange || !r.class.returnsToArchitect() ||
+		!strings.Contains(err.Error(), "no governed change remains") || !strings.Contains(err.Error(), out[0]) {
+		t.Fatalf("E1: an ignored-only plan was not refused as no governed change: %v", err)
+	}
+	if !strings.Contains(string(r.declaration), out[1]) {
+		t.Fatalf("E1: the refusal does not carry the ignored outputs: %s", r.declaration)
+	}
+	// E2: a governed source mutation beside the outputs keeps ordinary admission.
+	if err := refuseNoGovernedChange(edit(append([]string{"main.go"}, out...)...)); err != nil {
+		t.Fatalf("E2: a plan with a governed change was refused: %v", err)
+	}
+	// E3: a non-ignored unsupported artifact is not an ignored output: the gate
+	// does not fire and the existing artifact gap stays open.
+	a := Action{Stage: StageCandidateEdit, Files: []string{"VALIDATION_SCOPE"}, Unexamined: []string{"VALIDATION_SCOPE"}}
+	if err := refuseNoGovernedChange(a); err != nil {
+		t.Fatalf("E3: the gate fired on a non-ignored artifact: %v", err)
+	}
+	if _, open := unexaminedCoverageGap(a, blindSpotReading{}); !open {
+		t.Fatal("E3: the unsupported-artifact gap closed")
+	}
+	// E4: a read-only task keeps its semantics.
+	obs := edit(out...)
+	obs.Stage = StageObserve
+	if err := refuseNoGovernedChange(obs); err != nil {
+		t.Fatalf("E4: an observation was refused: %v", err)
+	}
+	// The gate reads the governing set, never whether Files is empty: an empty
+	// plan keeps whatever it had before.
+	if err := refuseNoGovernedChange(Action{Stage: StageCandidateEdit}); err != nil {
+		t.Fatalf("an empty plan changed semantics: %v", err)
+	}
+	// E5: a declared outward operation is still assessed over the whole plan.
+	outward := edit(out...)
+	outward.DeclaredSteps = []string{"git push origin main"}
+	if AssessConsequences(outward).Bounded() {
+		t.Fatal("E5: an outward action beside ignored outputs escaped consequence authority")
+	}
+}
+
+// E1 and E6 end to end: an ignored-only plan is refused before any agent starts,
+// claims no candidate or delivery, and its architect proposes a governed plan
+// that proceeds under the same task.
+func TestAnIgnoredOnlyPlanReturnsToTheArchitectWithNoCandidate(t *testing.T) {
+	const task = "task-empty-governed-change"
+	ignoredOnly := `{"decision":"proceed","summary":"write outputs","plan":"plan A: write run outputs only","files":["runs/mh/points.npz","runs/mh/pass0.log"],"mode":"modify"}`
+	e, architect, _ := newGapLoopEngine(t, nil, sessionStore(t), ignoredOnly, replanA)
+	commitFixtureFile(t, e.Repo.Root, ".gitignore", "runs/\n")
+	world := grantWorld(t, e)
+	e.Config.Sensei.Args = []string{"-c", regionScript(objectiveRunScript, "main.go", "main_test.go")}
+	run := drivePlanAdmission(t, e, architect, world, task, func(ctx context.Context) {
+		e.run(ctx, task, attemptObjective, RequestedByHuman)
+	})
+	refusals := refusalsIn(t, run.events)
+	if len(refusals) == 0 || refusals[0].Class != refusalNoGovernedChange ||
+		!strings.Contains(string(refusals[0].Declaration), "runs/mh/points.npz") {
+		t.Fatalf("E1: the ignored-only plan was not refused as no governed change: %+v\n%s", refusals, gapLoopTrace(run.events))
+	}
+	// The B1 inventory is on the record: before its shape was declared the session
+	// refused it, and the run ended with no terminal record at all.
+	inventory := false
+	for _, ev := range run.events {
+		if ev.Kind == event.Status && strings.HasPrefix(ev.Summary, "ignored outputs at ") && strings.Contains(string(ev.Payload), `"ignored_outputs"`) {
+			inventory = true
+		}
+	}
+	if !inventory {
+		t.Fatalf("the ignored-output inventory was not recorded:\n%s", gapLoopTrace(run.events))
+	}
+	refusedAt := indexOfKind(run.events, event.PlanAttemptRefused)
+	if implementerStartedBefore(run.events, refusedAt) {
+		t.Fatalf("E6: an agent started on a plan with no governed change:\n%s", gapLoopTrace(run.events))
+	}
+	for _, ev := range run.events[:refusedAt] {
+		if ev.Kind == event.PlanProposed {
+			t.Fatalf("E6: the ignored-only plan became operative:\n%s", gapLoopTrace(run.events))
+		}
+	}
+	if len(architect.prompts) < 2 || !strings.Contains(architect.prompts[1], planAdmissionRefusedMarker) {
+		t.Fatalf("the architect was not returned the refusal: %d prompts", len(architect.prompts))
+	}
+	if proposed := indexOfKind(run.events, event.PlanProposed); proposed < refusedAt {
+		t.Fatalf("E2: the governed replacement plan did not become operative:\n%s", gapLoopTrace(run.events))
+	}
+}

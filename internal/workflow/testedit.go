@@ -71,6 +71,15 @@ type testEditGrant struct {
 
 const rolePythonRegressionTestEdit = "python-regression-test-edit"
 
+// complete reports whether the provenance names everything a grant was decided
+// on: the module and its root, the import form, the layout's roots and the
+// approved parser's identity. A record missing any of them is no receipt.
+func (p *pythonTestEditFacts) complete() bool {
+	return strings.TrimSpace(p.Module.Name) != "" && strings.TrimSpace(p.Module.Root) != "" &&
+		strings.TrimSpace(p.ImportForm) != "" && len(p.Layout.Roots) != 0 &&
+		strings.TrimSpace(p.Parser.SHA256) != "" && strings.TrimSpace(p.Parser.ProgramSHA256) != ""
+}
+
 // pythonTestEditFacts is the provenance of a Python existing-test grant.
 type pythonTestEditFacts struct {
 	Role       string           `json:"role"`
@@ -1067,6 +1076,17 @@ func projectTestEditRefusals(declared []TestEditDeclaration, grants []testEditGr
 			// violation, and the fields beside it are not read at all.
 			continue
 		}
+		// A Python grant has no package or build constraints: a declaration that
+		// states them is not about anything the grant holds, and the late door
+		// (inspectPythonTestEdit) never reads them, so neither does this one.
+		if g.Python != nil {
+			for _, imp := range d.imports {
+				if !g.Facts.Imports[imp] {
+					return refuteTestEditNovelImport(f, imp)
+				}
+			}
+			continue
+		}
 		if d.pkg != "" && d.pkg != g.Facts.Package {
 			return refuteTestEditPackage(f, g.Facts.Package, d.pkg)
 		}
@@ -1138,7 +1158,7 @@ func matchTestEditGrants(planned []string, grants []testEditGrant, world string)
 		// (a package, no Python provenance). A grant of the other language
 		// is malformed, not merely unusual.
 		if classifyArtifact(f) == classTestPython {
-			if g.Python == nil || g.Python.Role != rolePythonRegressionTestEdit || strings.TrimSpace(g.Python.Module.Name) == "" || g.Facts.Package != "" {
+			if g.Python == nil || g.Python.Role != rolePythonRegressionTestEdit || !g.Python.complete() || g.Facts.Package != "" || len(g.Facts.Constraints) != 0 {
 				return fmt.Errorf("the recorded grant for %s is not a %s grant with its module provenance", f, rolePythonRegressionTestEdit)
 			}
 		} else if g.Python != nil || g.Facts.Package == "" {
