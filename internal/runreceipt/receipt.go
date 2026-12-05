@@ -1066,12 +1066,15 @@ const (
 	// candidate's pinned world, does not name. It refuses that plan's scope,
 	// never the objective.
 	PlanAdmissionProductionScope PlanAdmissionRefusalClass = "production_scope"
+	// PlanAdmissionNoGovernedChange (RULING-387 Q1): every planned path of a
+	// candidate edit is a git-ignored output, so no governed change remains.
+	PlanAdmissionNoGovernedChange PlanAdmissionRefusalClass = "no_governed_change"
 )
 
 // Valid reads membership by enumeration.
 func (c PlanAdmissionRefusalClass) Valid() bool {
 	switch c {
-	case PlanAdmissionProspective, PlanAdmissionTestEdit, PlanAdmissionProductionScope:
+	case PlanAdmissionProspective, PlanAdmissionTestEdit, PlanAdmissionProductionScope, PlanAdmissionNoGovernedChange:
 		return true
 	}
 	return false

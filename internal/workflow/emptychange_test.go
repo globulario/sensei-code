@@ -2,11 +2,13 @@ package workflow
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
 
 	"github.com/globulario/sensei-code/internal/event"
+	"github.com/globulario/sensei-code/internal/runreceipt"
 )
 
 // EMPTY GOVERNED CHANGE (RULING-387 Q1, witnesses E1-E6).
@@ -102,5 +104,78 @@ func TestAnIgnoredOnlyPlanReturnsToTheArchitectWithNoCandidate(t *testing.T) {
 	}
 	if proposed := indexOfKind(run.events, event.PlanProposed); proposed < refusedAt {
 		t.Fatalf("E2: the governed replacement plan did not become operative:\n%s", gapLoopTrace(run.events))
+	}
+	// The run ENDS, and not on the gate: the governed replacement was admitted,
+	// so whatever ends it lies past plan admission.
+	last := run.events[len(run.events)-1]
+	if _, ends := event.RunTerminality(last.Kind); !ends || last.Kind == event.WorkflowPlanAdmissionRefused || hasKind(kindsOf(run.events), event.WorkflowPlanAdmissionRefused) {
+		t.Fatalf("the run did not end past plan admission (last %s):\n%s", last.Kind, gapLoopTrace(run.events))
+	}
+}
+
+// The same ignored-only plan proposed twice under the same world parks the
+// invocation PLAN_ADMISSION_REFUSED on that refusal, and the run receipt
+// records the refusal as a known, valid returning class (review of the split
+// head, B1: the receipt's closed class list lacked no_governed_change).
+func TestARepeatedIgnoredOnlyPlanParksWithAValidReceipt(t *testing.T) {
+	const task = "task-empty-governed-change-park"
+	ignoredOnly := `{"decision":"proceed","summary":"write outputs","plan":"plan A: write run outputs only","files":["runs/mh/points.npz","runs/mh/pass0.log"],"mode":"modify"}`
+	e, architect, _ := newGapLoopEngine(t, nil, sessionStore(t), ignoredOnly, ignoredOnly)
+	commitFixtureFile(t, e.Repo.Root, ".gitignore", "runs/\n")
+	world := grantWorld(t, e)
+	e.Config.Sensei.Args = []string{"-c", regionScript(objectiveRunScript, "main.go", "main_test.go")}
+	run := drivePlanAdmission(t, e, architect, world, task, func(ctx context.Context) {
+		e.run(ctx, task, attemptObjective, RequestedByHuman)
+	})
+	terminal := indexOfKind(run.events, event.WorkflowPlanAdmissionRefused)
+	if terminal < 0 || hasKind(kindsOf(run.events), event.PlanProposed) || implementerStartedBefore(run.events, len(run.events)) {
+		t.Fatalf("the repeated ignored-only plan did not park before any work:\n%s", gapLoopTrace(run.events))
+	}
+	var parked PlanAdmissionRefused
+	if err := json.Unmarshal(run.events[terminal].Payload, &parked); err != nil || parked.Class != refusalNoGovernedChange {
+		t.Fatalf("the terminal does not name the no-governed-change refusal: %+v (%v)", parked, err)
+	}
+	var receipt struct {
+		Receipt struct {
+			Outcome string `json:"outcome"`
+			Refusal *struct {
+				State string `json:"state"`
+				Class string `json:"refusal_class"`
+			} `json:"plan_admission_refusal"`
+		} `json:"receipt"`
+		Missing []string `json:"missing"`
+	}
+	receipts := 0
+	for _, ev := range run.events[:terminal] {
+		if ev.Kind == event.RunReceipt {
+			receipts++
+			_ = json.Unmarshal(ev.Payload, &receipt)
+		}
+	}
+	if receipts != 1 || receipt.Receipt.Outcome != "PLAN_ADMISSION_REFUSED" || receipt.Receipt.Refusal == nil ||
+		receipt.Receipt.Refusal.State != "KNOWN" || receipt.Receipt.Refusal.Class != string(refusalNoGovernedChange) {
+		t.Fatalf("the receipt does not record the parked refusal: %d receipts %+v", receipts, receipt.Receipt)
+	}
+	if strings.Contains(strings.Join(receipt.Missing, " "), "plan_admission_refusal") {
+		t.Fatalf("the receipt calls the parked refusal incomplete: %v", receipt.Missing)
+	}
+	// The receipt's vocabulary mirrors the workflow's returning class.
+	if !runreceipt.PlanAdmissionRefusalClass(refusalNoGovernedChange).Valid() || !refusalNoGovernedChange.returnsToArchitect() {
+		t.Fatal("the receipt and the workflow disagree on no_governed_change")
+	}
+}
+
+// E3, the failure case: when the ignored-output classification cannot be read,
+// nothing is classified ignored, so the gate cannot fire and every planned path
+// keeps its ordinary governance.
+func TestAFailedIgnoredOutputClassificationNeverFiresTheGate(t *testing.T) {
+	repo, _ := igRepo(t)
+	out := []string{"runs/mh/points.npz", "runs/mh/pass0.log"}
+	facts, ignored, err := ignoredOutputFacts(context.Background(), repo, strings.Repeat("d", 40), out)
+	if err == nil || facts != nil || ignored != nil {
+		t.Fatalf("an unreadable world classified something: %v %v %v", facts, ignored, err)
+	}
+	if err := refuseNoGovernedChange(Action{Stage: StageCandidateEdit, Files: out, IgnoredOutputs: ignored}); err != nil {
+		t.Fatalf("the gate fired with no classification: %v", err)
 	}
 }
