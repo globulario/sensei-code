@@ -820,8 +820,9 @@ func TestAHistoricalReceiptCannotLendANewerRefusalClass(t *testing.T) {
 		if p == nil || p.State == runreceipt.Known || p.Class == runreceipt.PlanAdmissionNoGovernedChange {
 			t.Fatalf("%s: a historical receipt lent no_governed_change: %+v", old, p)
 		}
-		if p.State != runreceipt.Malformed || !strings.Contains(p.Detail, "in the vocabulary "+old) {
-			t.Errorf("%s: plan_admission_refusal = %+v, want MALFORMED naming the source schema's vocabulary", old, p)
+		if p.State != runreceipt.Malformed || !strings.Contains(p.Detail, "in the vocabulary "+old) ||
+			strings.Contains(p.Detail, "schema v13 does not model") || strings.Count(p.Detail, "refusal_class in ") > 1 {
+			t.Errorf("%s: plan_admission_refusal = %+v, want MALFORMED naming the source schema's vocabulary, once, blaming no other version", old, p)
 		}
 	}
 	const v15 = "sensei-code.governed-run-receipt/v15"

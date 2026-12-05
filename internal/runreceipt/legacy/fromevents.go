@@ -665,7 +665,7 @@ func receiptRefusal(rec *runreceipt.Receipt, payload map[string]any, line int) (
 	r := readRefusal(fact, text(fact, "declaration", source+".declaration"), source)
 	if c := r.values["refusal_class"]; c.State == runreceipt.Known {
 		if err := runreceipt.SpeaksItsRefusalVocabulary(schema, runreceipt.PlanAdmissionRefusalClass(c.Text)); err != nil {
-			r.values["refusal_class"] = runreceipt.MalformedValue(fmt.Sprintf("refusal_class in %s: %v", source, err))
+			r.values["refusal_class"] = runreceipt.MalformedValue(err.Error())
 		}
 	}
 	return r, true
@@ -754,7 +754,7 @@ func planAdmissionRefusal(line string, payload map[string]any, pstate runreceipt
 	switch {
 	case len(malformed) > 0:
 		p.State = runreceipt.Malformed
-		p.Detail = "the plan-admission refusal events carry fields in a shape schema v13 does not model: " + strings.Join(malformed, "; ")
+		p.Detail = "the plan-admission refusal events carry fields that cannot be read as stated (a shape the refusal fact does not model, or a class outside its source schema's vocabulary): " + strings.Join(malformed, "; ")
 		return p
 	case len(missing) > 0:
 		p.State = runreceipt.Unknown
