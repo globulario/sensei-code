@@ -608,6 +608,11 @@ var statusShapes = []shape{
 	{name: "a route account", members: map[string]member{
 		"derived_coverage_anchors": req(tNumber), "planned_files": req(tNumber), "route": req(tString), "closes_gap": req(tBool),
 		"anchors": req(tArray), "operational_authority": req(tArray), "unexamined": req(tArray)}},
+	// RULING-385 B1: the ignored-output inventory of a plan at its world, and
+	// the report that the classification could not be made there.
+	{name: "an ignored-output inventory", members: map[string]member{"ignored_outputs": req(tArray), "world": req(tString)}},
+	{name: "an unavailable ignored-output classification", members: map[string]member{
+		"ignored_outputs_error": req(tString), "world": req(tString)}},
 	authorityDecisionShape,
 	{name: "a candidate identity", members: map[string]member{
 		"task_id": req(tString), "repository": req(tString), "domain": req(tString), "base_sha": req(tString),

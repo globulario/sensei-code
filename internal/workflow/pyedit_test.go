@@ -428,6 +428,13 @@ func TestAPythonGrantPassesPlanAdmission(t *testing.T) {
 	if err := projectTestEditRefusals(novel, grants); err == nil {
 		t.Fatal("a declared novel import was admitted")
 	}
+	// A Go field stated against a Python grant is about nothing the grant holds;
+	// the late door never reads it, so the early door refuses nothing for it.
+	goFields := []TestEditDeclaration{{Path: "tests/unit/test_mask.py", Operation: testEditOperationEdit,
+		Package: "mask", BuildConstraints: &[]string{"linux"}, Imports: []string{"pytest"}}}
+	if err := projectTestEditRefusals(goFields, grants); err != nil {
+		t.Fatalf("the early door refused a Python declaration the late door admits: %v", err)
+	}
 	// The worker is told the Python envelope, not the Go one.
 	if r := renderTestEditGrants(grants); !strings.Contains(r, rolePythonRegressionTestEdit) || strings.Contains(r, "package:") {
 		t.Fatalf("worker rendering:\n%s", r)
@@ -438,6 +445,13 @@ func TestAPythonGrantPassesPlanAdmission(t *testing.T) {
 		"python file with a go package":         func(g *testEditGrant) { g.Facts.Package = "mask" },
 		"python provenance with another role":   func(g *testEditGrant) { c := *g.Python; c.Role = roleGoRegressionTestEdit; g.Python = &c },
 		"python provenance without a module":    func(g *testEditGrant) { c := *g.Python; c.Module.Name = ""; g.Python = &c },
+		// RULING-387 §9 audit: the provenance is the whole receipt, and a Python
+		// grant carries no Go field at all.
+		"python provenance without a root":         func(g *testEditGrant) { c := *g.Python; c.Module.Root = ""; g.Python = &c },
+		"python provenance without an import form": func(g *testEditGrant) { c := *g.Python; c.ImportForm = ""; g.Python = &c },
+		"python provenance without layout roots":   func(g *testEditGrant) { c := *g.Python; c.Layout.Roots = nil; g.Python = &c },
+		"python provenance without a parser":       func(g *testEditGrant) { c := *g.Python; c.Parser = pyparse.Identity{}; g.Python = &c },
+		"python grant with go build constraints":   func(g *testEditGrant) { g.Facts.Constraints = []string{"linux"} },
 		"go file with python provenance": func(g *testEditGrant) {
 			g.Path = "pkg/a_test.go"
 			g.Facts.Package = "pkg"

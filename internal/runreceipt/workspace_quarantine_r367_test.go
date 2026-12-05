@@ -30,7 +30,7 @@ func withDisclosure(p map[string]any) map[string]any {
 }
 
 func TestR367N2APendingDisclosureIsReadAndCompletes(t *testing.T) {
-	r := quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, withDisclosure(pendingDisclosure()))
+	r := quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, withDisclosure(pendingDisclosure()))
 	if raw, err := json.Marshal(r); err != nil || !strings.Contains(string(raw), `"pending_refused_material"`) {
 		t.Fatalf("the receipt does not read the pending disclosure: %s %v", raw, err)
 	}
@@ -57,7 +57,7 @@ func TestR367N2AContradictoryOrUnknownDisclosureIsIncomplete(t *testing.T) {
 	} {
 		p := pendingDisclosure()
 		edit(p)
-		r := quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, withDisclosure(p))
+		r := quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, withDisclosure(p))
 		if state, missing := r.Completeness(); state != Incomplete || !mentions(missing, "pending_refused_material") {
 			t.Errorf("%s: the receipt is %s and does not name the disclosure: %v", name, state, missing)
 		}

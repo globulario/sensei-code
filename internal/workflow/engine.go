@@ -4240,6 +4240,11 @@ const (
 	// world, does not name. It refuses that attempt's scope, not the
 	// objective; the candidate is preserved with no authority.
 	refusalProductionScope planAdmissionRefusalClass = "production_scope"
+	// refusalNoGovernedChange (RULING-387 Q1): a candidate-edit plan every
+	// planned path of which is an ignored output. The classification rightly
+	// asks no artifact question of them, and that silence is not a deliverable:
+	// no governed change remains for a candidate to carry.
+	refusalNoGovernedChange planAdmissionRefusalClass = "no_governed_change"
 )
 
 // returnsToArchitect reports whether a refusal of this class establishes only
@@ -4249,10 +4254,27 @@ const (
 // routed as it always was.
 func (c planAdmissionRefusalClass) returnsToArchitect() bool {
 	switch c {
-	case refusalProspectiveAdmission, refusalTestEditAdmission, refusalProductionScope:
+	case refusalProspectiveAdmission, refusalTestEditAdmission, refusalProductionScope, refusalNoGovernedChange:
 		return true
 	}
 	return false
+}
+
+// refuseNoGovernedChange is the empty-governed-change gate (RULING-387 Q1): a
+// candidate-edit plan whose planned paths are ALL ignored outputs is refused
+// admission, its ignored-output facts kept on the record. It reads the
+// governing artifact set after classification, never whether the plan's file
+// list is empty: an empty plan, an observation and a plan with any governed
+// path beside its outputs keep their existing semantics. The refusal returns
+// to the architect, who may propose a plan that carries a governed change.
+func refuseNoGovernedChange(a Action) error {
+	if a.Stage != StageCandidateEdit || len(a.IgnoredOutputs) == 0 || len(a.artifactFiles()) != 0 {
+		return nil
+	}
+	return refusePlanAdmission(refusalNoGovernedChange, a.IgnoredOutputs, fmt.Errorf(
+		"no governed change remains in the plan: every planned path is an ignored output of the pinned world (%s), "+
+			"which no candidate can carry and which grants nothing; a candidate-edit plan must name at least one governed deliverable",
+		strings.Join(a.IgnoredOutputs, ", ")))
 }
 
 // refusePlanAdmission marks err as a refusal of the pending attempt, of class
@@ -7960,7 +7982,7 @@ func (e *Engine) askArchitect(ctx context.Context, sc *sensei.Client, start cert
 									// admitting the test edits: they are admitted here,
 									// before the plan can reach a worker, and a refusal
 									// takes the same bounded continuation.
-									if err := e.admitTestEdits(taskID, d); err != nil {
+									if err := e.admitPlan(taskID, d, action); err != nil {
 										refused = err
 										goto admissionRefused
 									}
@@ -9367,6 +9389,16 @@ func (e *Engine) routePlan(ctx context.Context, sc *sensei.Client, start certifi
 			map[string]any{"plan_attempt_id": e.pendingPlanAttempt(taskID).ID, "contradicted_premises": contradicted}))
 	}
 	routing := routeAuthorityForAction(scoped, claims, action)
+	// NO GOVERNED CHANGE, NO ADMISSION (RULING-387 Q1). A route that would let
+	// the plan continue is refused here when nothing governed remains in it. A
+	// gap, a refusal and a human-owned route are returned as they are: the
+	// consequence boundary is still asked its own question, and a human-owned
+	// route reaches a worker only through admitPlan, which asks this again.
+	if !routing.ClosesGap() && routing.Route != RouteHuman && routing.Route != RouteCannotEstablish {
+		if err := refuseNoGovernedChange(action); err != nil {
+			return Routing{}, sensei.PreflightDecision{}, Action{}, err
+		}
+	}
 	// The gap's identity is completed with the world it was met in. The
 	// router does not know the pinned base; the budget must, or the same gap
 	// at two bases would share one round.
@@ -9680,7 +9712,7 @@ func (e *Engine) afterHumanAuthorization(ctx context.Context, sc *sensei.Client,
 	if after.ClosesGap() {
 		return after, action, resolution, nil
 	}
-	if err := e.admitTestEdits(taskID, d); err != nil {
+	if err := e.admitPlan(taskID, d, action); err != nil {
 		return Routing{}, action, AuthorityResolution{}, err
 	}
 	return after, action, resolution, nil
@@ -9726,12 +9758,15 @@ func (e *Engine) recordAuthoredTestEditGrants(ctx context.Context, taskID string
 	return nil
 }
 
-// admitTestEdits is routePlan's test-edit door, for the post-authorization
-// continuation: every declared existing-test edit must hold exactly one grant
+// admitPlan is routePlan's admission door, for the post-authorization
+// continuation: a plan with no governed change is refused (refuseNoGovernedChange); every declared existing-test edit must hold exactly one grant
 // in the pending attempt's complete recorded state, and the refusals the plan
 // and the pinned world already determine are decided now, before any
 // implementer runs.
-func (e *Engine) admitTestEdits(taskID string, d architectureDecision) error {
+func (e *Engine) admitPlan(taskID string, d architectureDecision, action Action) error {
+	if err := refuseNoGovernedChange(action); err != nil {
+		return err
+	}
 	if err := e.reconcileTestEditGrants(taskID, d); err != nil {
 		return err
 	}

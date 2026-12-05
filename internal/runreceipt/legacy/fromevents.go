@@ -633,6 +633,12 @@ func payloadDeclaration(line string, payload map[string]any, source string) runr
 // The fact is read only from a receipt whose schema speaks
 // PLAN_ADMISSION_REFUSED and whose outcome is PLAN_ADMISSION_REFUSED; any other
 // receipt has no authority to state one, and is reported rather than read.
+//
+// Its refusal class is read in the language of the receipt's OWN schema
+// (RULING-390): a class that schema does not define is MALFORMED evidence, so
+// a v13 or v14 receipt naming no_governed_change can never lend that class to
+// a later terminal and acquire v15 semantics by being re-read under the
+// current version.
 func receiptRefusal(rec *runreceipt.Receipt, payload map[string]any, line int) (refusalRecord, bool) {
 	const source = "event:run.receipt.payload.receipt.plan_admission_refusal"
 	receipt, state, _ := object(payload, "receipt")
@@ -656,7 +662,13 @@ func receiptRefusal(rec *runreceipt.Receipt, payload map[string]any, line int) (
 			line, o, runreceipt.OutcomePlanAdmissionRefused))
 		return refusalRecord{}, false
 	}
-	return readRefusal(fact, text(fact, "declaration", source+".declaration"), source), true
+	r := readRefusal(fact, text(fact, "declaration", source+".declaration"), source)
+	if c := r.values["refusal_class"]; c.State == runreceipt.Known {
+		if err := runreceipt.SpeaksItsRefusalVocabulary(schema, runreceipt.PlanAdmissionRefusalClass(c.Text)); err != nil {
+			r.values["refusal_class"] = runreceipt.MalformedValue(err.Error())
+		}
+	}
+	return r, true
 }
 
 // planAdmissionRefusal reconstructs the refusal a PLAN_ADMISSION_REFUSED
@@ -672,7 +684,8 @@ func receiptRefusal(rec *runreceipt.Receipt, payload map[string]any, line int) (
 // carry that evidence, so it is not reported as absent.
 //
 // The fact is KNOWN only when every field schema v13 requires is present and
-// the receipt's own v13 refusal checks accept it. An absent or blank field
+// the current receipt schema's refusal checks accept it (a field a receipt
+// supplied was already held to that receipt's own schema by receiptRefusal). An absent or blank field
 // leaves it UNKNOWN naming exactly that field; a value the receipt rejects
 // makes it MALFORMED with the receipt's reason. Nothing absent is invented.
 func planAdmissionRefusal(line string, payload map[string]any, pstate runreceipt.Knownness, pdetail string,
@@ -741,7 +754,7 @@ func planAdmissionRefusal(line string, payload map[string]any, pstate runreceipt
 	switch {
 	case len(malformed) > 0:
 		p.State = runreceipt.Malformed
-		p.Detail = "the plan-admission refusal events carry fields in a shape schema v13 does not model: " + strings.Join(malformed, "; ")
+		p.Detail = "the plan-admission refusal events carry fields that cannot be read as stated (a shape the refusal fact does not model, or a class outside its source schema's vocabulary): " + strings.Join(malformed, "; ")
 		return p
 	case len(missing) > 0:
 		p.State = runreceipt.Unknown
@@ -753,8 +766,8 @@ func planAdmissionRefusal(line string, payload map[string]any, pstate runreceipt
 		return p
 	}
 	p.State, p.Source = runreceipt.Known, strings.Join(sources, ", completed from ")
-	// The receipt owns the v13 refusal vocabulary and its canonical shapes; the
-	// adapter asks it rather than keeping a second copy of either.
+	// The receipt owns the refusal vocabulary, per version, and its canonical
+	// shapes; the adapter asks it rather than keeping a second copy of either.
 	probe := runreceipt.Receipt{Schema: runreceipt.SchemaVersion, Outcome: runreceipt.OutcomePlanAdmissionRefused, PlanAdmissionRefusal: p}
 	_, issues := probe.Completeness()
 	var rejected []string
@@ -765,7 +778,7 @@ func planAdmissionRefusal(line string, payload map[string]any, pstate runreceipt
 	}
 	if len(rejected) > 0 {
 		p.State, p.Source = runreceipt.Malformed, ""
-		p.Detail = "the plan-admission refusal events carry values schema v13 rejects: " + strings.Join(rejected, "; ")
+		p.Detail = "the plan-admission refusal events carry values the receipt schema " + runreceipt.SchemaVersion + " rejects: " + strings.Join(rejected, "; ")
 	}
 	return p
 }

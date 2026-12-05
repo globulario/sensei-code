@@ -15,6 +15,7 @@ import (
 const (
 	v13 = "sensei-code.governed-run-receipt/v13"
 	v14 = "sensei-code.governed-run-receipt/v14"
+	v15 = "sensei-code.governed-run-receipt/v15"
 	// The outcome and terminal as the record spells them.
 	workspaceQuarantinedOutcome = Outcome("WORKSPACE_QUARANTINED")
 )
@@ -103,11 +104,15 @@ func mentions(missing []string, sub string) bool {
 	return false
 }
 
-// W6. The current schema is v14 and speaks WORKSPACE_QUARANTINED; v13 does
-// not, and its vocabularies are what they were.
+// W6. v14 speaks WORKSPACE_QUARANTINED, and so does the current schema v15,
+// which carries v14's outcomes forward (RULING-390); v13 does not, and its
+// vocabularies are what they were.
 func TestW6TheV14SchemaSpeaksWorkspaceQuarantinedAndV13DoesNot(t *testing.T) {
-	if SchemaVersion != v14 {
-		t.Fatalf("SchemaVersion = %q, want %q", SchemaVersion, v14)
+	if SchemaVersion != v15 {
+		t.Fatalf("SchemaVersion = %q, want %q", SchemaVersion, v15)
+	}
+	if err := SpeaksItsVersion(v15, workspaceQuarantinedOutcome); err != nil {
+		t.Fatalf("v15 does not carry WORKSPACE_QUARANTINED forward: %v", err)
 	}
 	if !workspaceQuarantinedOutcome.Valid() || !workspaceQuarantinedOutcome.SufficientForComplete() {
 		t.Fatal("WORKSPACE_QUARANTINED is not an outcome this schema defines")
@@ -135,11 +140,11 @@ func TestW6TheV14SchemaSpeaksWorkspaceQuarantinedAndV13DoesNot(t *testing.T) {
 // workspace_quarantine observation: with a consistent, source-backed one it
 // is COMPLETE although candidate_state is UNKNOWN; without one it is not.
 func TestW15AVerifiedQuarantineExplainsAnUnknownCandidateAndAMissingOneDoesNot(t *testing.T) {
-	r := quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, verifiedQuarantine())
+	r := quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, verifiedQuarantine())
 	if state, missing := r.Completeness(); state != Complete {
 		t.Fatalf("a verified, consistent quarantine receipt is not COMPLETE: %v", missing)
 	}
-	absent := quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, nil)
+	absent := quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, nil)
 	state, missing := absent.Completeness()
 	if state != Incomplete || !mentions(missing, "workspace_quarantine") || !mentions(missing, "candidate_state UNKNOWN") {
 		t.Fatalf("a quarantine receipt with no quarantine observation was not INCOMPLETE on both counts: %s %v", state, missing)
@@ -162,7 +167,7 @@ func TestW15AContradictoryQuarantineObservationIsIncomplete(t *testing.T) {
 	} {
 		wq := verifiedQuarantine()
 		edit(wq)
-		r := quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, wq)
+		r := quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, wq)
 		if state, missing := r.Completeness(); state != Incomplete || !mentions(missing, "workspace_quarantine") {
 			t.Errorf("%s: the receipt is %s and does not name the observation: %v", name, state, missing)
 		}
@@ -174,7 +179,7 @@ func TestW15AContradictoryQuarantineObservationIsIncomplete(t *testing.T) {
 // quarantine outcome does not admit another candidate state.
 func TestW16AnUnknownCandidateIsInsufficientForEveryOtherOutcomeAndVersion(t *testing.T) {
 	for _, o := range []Outcome{OutcomeFailed, OutcomeStopped, OutcomeTimedOut, OutcomeUnreviewed, OutcomeDeferred} {
-		r := quarantinedReceipt(t, v14, o, verifiedQuarantine())
+		r := quarantinedReceipt(t, SchemaVersion, o, verifiedQuarantine())
 		state, missing := r.Completeness()
 		if state != Incomplete || !mentions(missing, "candidate_state UNKNOWN") {
 			t.Errorf("%s with an UNKNOWN candidate was not refused for it: %s %v", o, state, missing)
@@ -187,12 +192,12 @@ func TestW16AnUnknownCandidateIsInsufficientForEveryOtherOutcomeAndVersion(t *te
 	if state, missing := old.Completeness(); state != Incomplete || !mentions(missing, "candidate_state UNKNOWN") {
 		t.Fatalf("a v13 label made an UNKNOWN candidate sufficient: %s %v", state, missing)
 	}
-	present := quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, verifiedQuarantine())
+	present := quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, verifiedQuarantine())
 	present.CandidateState = CandidatePresent
 	if state, missing := present.Completeness(); state != Incomplete || !mentions(missing, "WORKSPACE_QUARANTINED") {
 		t.Fatalf("WORKSPACE_QUARANTINED beside a PRESENT candidate was not refused: %s %v", state, missing)
 	}
-	minted := quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, verifiedQuarantine())
+	minted := quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, verifiedQuarantine())
 	minted.CandidateTree = MeasuredValue("tttttttttttttttttttttttttttttttttttttttt", "git rev-parse")
 	if state, missing := minted.Completeness(); state != Incomplete || !mentions(missing, "candidate_tree") {
 		t.Fatalf("a quarantine receipt stating a candidate tree was not refused: %s %v", state, missing)
@@ -203,7 +208,7 @@ func TestW16AnUnknownCandidateIsInsufficientForEveryOtherOutcomeAndVersion(t *te
 // be read -- is stated, carries the read failure, and never completes the
 // receipt; it may not state a measurement it did not make.
 func TestW17AnUnverifiedQuarantineNeverCompletesTheReceipt(t *testing.T) {
-	r := quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, unverifiedQuarantine())
+	r := quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, unverifiedQuarantine())
 	state, missing := r.Completeness()
 	if state != Incomplete || !mentions(missing, "workspace_quarantine: the candidate record of task-1 could not be read") {
 		t.Fatalf("an unverified quarantine completed the receipt or hid its read failure: %s %v", state, missing)
@@ -213,13 +218,13 @@ func TestW17AnUnverifiedQuarantineNeverCompletesTheReceipt(t *testing.T) {
 	}
 	fabricated := unverifiedQuarantine()
 	fabricated["workspace"] = map[string]any{"text": "/repo", "state": "KNOWN", "source": "a guess"}
-	r = quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, fabricated)
+	r = quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, fabricated)
 	if _, missing := r.Completeness(); !mentions(missing, "workspace_quarantine.workspace") {
 		t.Fatalf("an unverified observation stated a measured workspace unrefused: %v", missing)
 	}
 	claimed := unverifiedQuarantine()
 	claimed["recorded"] = true
-	r = quarantinedReceipt(t, v14, workspaceQuarantinedOutcome, claimed)
+	r = quarantinedReceipt(t, SchemaVersion, workspaceQuarantinedOutcome, claimed)
 	if _, missing := r.Completeness(); !mentions(missing, "recorded") {
 		t.Fatalf("an unverified observation claimed a recorded state unrefused: %v", missing)
 	}
