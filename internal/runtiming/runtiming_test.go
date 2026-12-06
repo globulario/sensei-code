@@ -134,7 +134,7 @@ func TestAResumedTaskReportsOnlyItsCurrentInvocation(t *testing.T) {
 // start or the end of the record.
 func TestATurnWithoutAFinishIsStillCounted(t *testing.T) {
 	evs := []event.Event{
-		from(event.SourceArchitect, at(0, "T", event.AgentStarted, nil)), // timed out, no finish
+		from(event.SourceArchitect, at(0, "T", event.AgentStarted, nil)),  // timed out, no finish
 		from(event.SourceArchitect, at(30, "T", event.AgentStarted, nil)), // the retry, also no finish
 		at(45, "T", event.WorkflowFailed, nil),
 	}

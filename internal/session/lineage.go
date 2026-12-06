@@ -323,6 +323,7 @@ var governedKinds = map[event.Kind]kindRule{
 	// (candidateResolutionPayload): no other source records it.
 	event.CandidateResolved:   closedKind(sources(event.SourceGit), false, []shape{candidateResolutionShape}, semanticsOf(candidateResolutionPayload)),
 	event.RunReceipt:          closedKind(systemOnly, false, []shape{receiptShape}, semanticsOf(receiptPayload)),
+	event.RunTiming:           closedKind(systemOnly, true, nil),
 	event.AuthorityRequired:   closedKind(sources(event.SourceArchitect), false, []shape{decisionShape}, semanticsOf(authorityRequiredPayload)),
 	event.AuthorityResolved:   closedKind(sources(event.SourceUser), false, []shape{authorityAnswerShape, authorityResolutionShape}, semanticsOf(authorityAnswerPayload)),
 	event.PlanAttemptStarted:  closedKind(systemOnly, false, []shape{planAttemptStartedShape}, semanticsOf(planAttemptStartedPayload)),
