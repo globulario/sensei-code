@@ -1763,7 +1763,8 @@ func (e *Engine) emissionOwner(producer *invocation, ev event.Event) (*invocatio
 // endingAccount is the ENDING CAPABILITY of an invocation whose caller has
 // withdrawn: the closed set of the exact records its terminal path creates --
 // every run ending (event.RunTerminality), its receipt, the disposition of
-// the candidate material the ending settles, and the task's TaskCreated root
+// the candidate material the ending settles, the payload-free account of
+// where the run's time went (RunTiming), and the task's TaskCreated root
 // they stand on, which a run withdrawn before it began still owes (the Store
 // refuses a second root). Nothing else a withdrawn invocation emits -- a
 // status, a plan attempt, a grant -- is recorded. No flag widens it: it is
@@ -1774,7 +1775,7 @@ func endingAccount(k event.Kind) bool {
 		return true
 	}
 	switch k {
-	case event.RunReceipt, event.TaskCreated, event.CandidateResolved:
+	case event.RunReceipt, event.TaskCreated, event.CandidateResolved, event.RunTiming:
 		return true
 	}
 	return false
