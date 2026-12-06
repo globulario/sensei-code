@@ -573,6 +573,7 @@ func (e *Engine) noteReviewDelivered(taskID, provider, decision, candidateDigest
 // receipt as a disagreement, not written into it (see terminalCandidate).
 func (e *Engine) emitTerminalIn(ctx context.Context, taskID string, terminal event.Kind, source event.Source,
 	outcome runreceipt.Outcome, candState runreceipt.CandidateState, summary string, payload any) runreceipt.Receipt {
+	e.reportRunTime(ctx, taskID)
 	r, state, receipt := e.receiptOf(taskID, terminal, outcome, candState)
 	_ = e.recordUnit(invocationOf(ctx), e.Store, true,
 		event.New(e.SessionID, taskID, event.SourceSystem, event.RunReceipt,
