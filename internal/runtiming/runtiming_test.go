@@ -17,6 +17,11 @@ func at(min int, task string, kind event.Kind, payload any) event.Event {
 	return e
 }
 
+func from(src event.Source, e event.Event) event.Event {
+	e.Source = src
+	return e
+}
+
 func check(kind, cmd string, from, to int, by string) map[string]any {
 	return map[string]any{"kind": kind, "command": "sh", "args": []string{"-c", cmd}, "requested_by": by,
 		"started_at": t0.Add(time.Duration(from) * time.Minute), "finished_at": t0.Add(time.Duration(to) * time.Minute)}
@@ -27,17 +32,15 @@ func check(kind, cmd string, from, to int, by string) map[string]any {
 func TestTheReportAttributesTimeToRolesAndChecks(t *testing.T) {
 	evs := []event.Event{
 		at(0, "T", event.TaskCreated, nil),
-		at(0, "T", event.RoleAssigned, map[string]any{"role": "architect"}),
-		at(0, "T", event.AgentStarted, nil),
+		from(event.SourceArchitect, at(0, "T", event.AgentStarted, nil)),
 		at(2, "T", event.AgentFinished, nil),
-		at(2, "T", event.AgentStarted, nil), // no assignment: the implementer
+		from(event.SourceClaude, at(2, "T", event.AgentStarted, nil)), // a provider source: the implementer
 		at(20, "T", event.AgentFinished, nil),
 		at(90, "T", event.ValidationRun, map[string]any{"checks": []any{
 			check("test", "pytest tests/unit", 20, 24, "sensei-code workflow"),
 			check("test", "selfcheck", 24, 90, "sensei-code workflow"),
 		}}),
-		at(90, "T", event.RoleAssigned, map[string]any{"role": "reviewer"}),
-		at(90, "T", event.AgentStarted, nil),
+		from(event.SourceReviewer, at(90, "T", event.AgentStarted, nil)),
 		at(96, "T", event.AgentFinished, nil),
 		at(97, "OTHER", event.AgentStarted, nil), // another task's events are not counted
 		at(99, "OTHER", event.AgentFinished, nil),
@@ -68,7 +71,7 @@ func TestTheReportAttributesTimeToRolesAndChecks(t *testing.T) {
 // implementer's time, so validation does not count it again.
 func TestImplementerToolChecksAreNotCountedTwice(t *testing.T) {
 	evs := []event.Event{
-		at(0, "T", event.AgentStarted, nil),
+		from(event.SourceClaude, at(0, "T", event.AgentStarted, nil)),
 		at(10, "T", event.ValidationRun, map[string]any{"checks": []any{
 			check("test", "pytest", 2, 8, validation.ToolTimeRequester),
 		}}),
@@ -91,6 +94,52 @@ func TestAStartThatNamesItsRoleTakesIt(t *testing.T) {
 	}
 	if r := Of(evs, "T"); r.Phases[PhaseReviewer] != 4*time.Minute {
 		t.Fatalf("reviewer = %s, want 4m: %+v", r.Phases[PhaseReviewer], r.Phases)
+	}
+}
+
+// A retried or continued architect turn stays the architect's: the role comes
+// from each start's own source, not from the one assignment before the first.
+func TestEveryArchitectTurnIsTheArchitects(t *testing.T) {
+	evs := []event.Event{
+		at(0, "T", event.RoleAssigned, map[string]any{"role": "architect"}),
+		from(event.SourceArchitect, at(0, "T", event.AgentStarted, nil)),
+		at(3, "T", event.AgentFinished, nil),
+		from(event.SourceArchitect, at(3, "T", event.AgentStarted, nil)), // a continuation turn
+		at(8, "T", event.AgentFinished, nil),
+	}
+	r := Of(evs, "T")
+	if r.Phases[PhaseArchitect] != 8*time.Minute || r.Phases[PhaseImplementer] != 0 {
+		t.Fatalf("phases = %+v, want 8m architect, no implementer", r.Phases)
+	}
+}
+
+// A resumed task keeps its ID; its report covers the current invocation only,
+// not the earlier one or the idle time before the resume.
+func TestAResumedTaskReportsOnlyItsCurrentInvocation(t *testing.T) {
+	evs := []event.Event{
+		at(0, "T", event.TaskCreated, nil),
+		from(event.SourceClaude, at(0, "T", event.AgentStarted, nil)),
+		at(60, "T", event.AgentFinished, nil),
+		at(600, "T", event.SessionLineageBound, nil), // resumed the next morning
+		from(event.SourceReviewer, at(600, "T", event.AgentStarted, nil)),
+		at(605, "T", event.AgentFinished, nil),
+	}
+	r := Of(evs, "T")
+	if r.Total() != 5*time.Minute || r.Phases[PhaseImplementer] != 0 || r.Phases[PhaseReviewer] != 5*time.Minute {
+		t.Fatalf("total %s, phases %+v; want 5m of review only", r.Total(), r.Phases)
+	}
+}
+
+// A turn that fails without a finish event is still counted, up to the next
+// start or the end of the record.
+func TestATurnWithoutAFinishIsStillCounted(t *testing.T) {
+	evs := []event.Event{
+		from(event.SourceArchitect, at(0, "T", event.AgentStarted, nil)), // timed out, no finish
+		from(event.SourceArchitect, at(30, "T", event.AgentStarted, nil)), // the retry, also no finish
+		at(45, "T", event.WorkflowFailed, nil),
+	}
+	if r := Of(evs, "T"); r.Phases[PhaseArchitect] != 45*time.Minute {
+		t.Fatalf("architect = %s, want 45m", r.Phases[PhaseArchitect])
 	}
 }
 

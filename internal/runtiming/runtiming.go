@@ -18,10 +18,10 @@ import (
 	"github.com/globulario/sensei-code/internal/validation"
 )
 
-// Phase names. An agent start that names its role (the remote runner's does)
-// takes that role; otherwise one right after a role assignment takes the
-// assigned role, and any other is the implementer, which the engine starts
-// without an assignment event.
+// Phase names. An agent start that names its role in its payload (the remote
+// runner's does) takes that role; otherwise its source decides: the architect
+// and reviewer sources are those roles, and any provider source (claude, codex)
+// is the implementer.
 const (
 	PhaseArchitect   = string(roles.Architect)
 	PhaseImplementer = string(roles.Implementer)
@@ -65,18 +65,51 @@ type validationRun struct {
 	Checks []validationCheck `json:"checks"`
 }
 
-type roleAssigned struct {
+type namedRole struct {
 	Role string `json:"role"`
 }
 
-// Of builds taskID's report from evs, in record order.
+func roleOf(e event.Event) string {
+	var p namedRole
+	if json.Unmarshal(e.Payload, &p) == nil && p.Role != "" {
+		return p.Role
+	}
+	switch e.Source {
+	case event.SourceArchitect:
+		return PhaseArchitect
+	case event.SourceReviewer:
+		return PhaseReviewer
+	}
+	return PhaseImplementer
+}
+
+// Of builds the report of taskID's current invocation from evs, in record
+// order. A resumed task keeps its ID, so the report starts at the task's last
+// invocation boundary (its creation, or the last session-lineage binding a
+// resume records) and never counts an earlier invocation or the idle time
+// before the resume.
+//
+// A turn that ends without a finish event (a provider timeout, a nonzero exit,
+// a transport error) is still counted: up to the next agent start, or up to the
+// task's last event when none follows.
 func Of(evs []event.Event, taskID string) Report {
 	r := Report{Phases: map[string]time.Duration{}}
+	from := 0
+	for i, e := range evs {
+		if e.TaskID == taskID && (e.Kind == event.TaskCreated || e.Kind == event.SessionLineageBound) {
+			from = i
+		}
+	}
 	checks := map[string]*Check{}
-	pendingRole := ""
 	var agentStart time.Time
 	agentRole := ""
-	for _, e := range evs {
+	closeTurn := func(at time.Time) {
+		if !agentStart.IsZero() && at.After(agentStart) {
+			r.Phases[agentRole] += at.Sub(agentStart)
+		}
+		agentStart = time.Time{}
+	}
+	for _, e := range evs[from:] {
 		if e.TaskID != taskID {
 			continue
 		}
@@ -87,26 +120,11 @@ func Of(evs []event.Event, taskID string) Report {
 			r.End = e.Time
 		}
 		switch e.Kind {
-		case event.RoleAssigned:
-			var p roleAssigned
-			if json.Unmarshal(e.Payload, &p) == nil && p.Role != "" {
-				pendingRole = p.Role
-			}
 		case event.AgentStarted:
-			agentStart, agentRole = e.Time, pendingRole
-			var named roleAssigned
-			if json.Unmarshal(e.Payload, &named) == nil && named.Role != "" {
-				agentRole = named.Role
-			}
-			if agentRole == "" {
-				agentRole = PhaseImplementer
-			}
-			pendingRole = ""
+			closeTurn(e.Time) // a previous turn that never reported its finish
+			agentStart, agentRole = e.Time, roleOf(e)
 		case event.AgentFinished:
-			if !agentStart.IsZero() && e.Time.After(agentStart) {
-				r.Phases[agentRole] += e.Time.Sub(agentStart)
-			}
-			agentStart = time.Time{}
+			closeTurn(e.Time)
 		case event.ValidationRun:
 			var p validationRun
 			if json.Unmarshal(e.Payload, &p) != nil {
@@ -130,6 +148,7 @@ func Of(evs []event.Event, taskID string) Report {
 			}
 		}
 	}
+	closeTurn(r.End)
 	for _, c := range checks {
 		r.Checks = append(r.Checks, *c)
 	}
